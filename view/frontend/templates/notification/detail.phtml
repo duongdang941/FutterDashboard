@@ -1,0 +1,230 @@
+<?php
+/**
+ * @var \Ecentura\FutterDashboard\Block\Notification\Detail $block
+ */
+$requestData = $block->getRequestData();
+$originalProduct = $block->getOriginalProduct();
+$isNewProduct = $block->isNewProduct();
+?>
+
+<div class="notification-detail-content">
+    <div class="detail-header">
+        <h3><?= $block->escapeHtml(__('Request Information')) ?></h3>
+    </div>
+
+    <div class="request-info">
+        <div class="info-item">
+            <span class="info-label"><?= $block->escapeHtml(__('Requested by:')) ?></span>
+            <span class="info-value">
+                <?= $block->escapeHtml($block->getCustomerName($requestData->getRequestedBy())) ?>
+            </span>
+        </div>
+        <div class="info-item">
+            <span class="info-label"><?= $block->escapeHtml(__('Date:')) ?></span>
+            <span class="info-value">
+                <?= $block->escapeHtml($block->formatDateForDisplay($requestData->getCreatedAt())) ?>
+            </span>
+        </div>
+        <div class="info-item">
+            <span class="info-label"><?= $block->escapeHtml(__('Status:')) ?></span>
+            <span class="info-value">
+                <span class="status-badge status-<?= strtolower($requestData->getUpdateStatus() ?? 'unknown') ?>">
+                    <?= strtoupper($requestData->getUpdateStatus() ?? 'UNKNOWN') ?>
+                </span>
+            </span>
+        </div>
+        <div class="info-item">
+            <span class="info-label"><?= $block->escapeHtml(__('Priority:')) ?></span>
+            <span class="info-value">
+                <?= $block->escapeHtml($block->getPriorityText($requestData->getPriority())) ?>
+            </span>
+        </div>
+    </div>
+
+    <div class="detail-header">
+        <h3><?= $block->escapeHtml($block->getSectionTitle()) ?></h3>
+    </div>
+
+    <div class="changes-info">
+        <?php
+        $status = $requestData->getUpdateStatus();
+        $canApproveReject = in_array($status, ['pending', 'new']);
+
+        $fields = [
+            'image' => __('Image'),
+            'name' => __('Name'),
+            'sku' => __('SKU'),
+            'ean' => __('EAN'),
+            'qty_adjustment' => __('Qty'),
+            'status' => __('Status'),
+            'price' => __('Price'),
+            'sale_price' => __('Sale Price'),
+            'sale_from' => __('Sale From'),
+            'sale_to' => __('Sale To'),
+            'outlet_price' => __('Outlet Price'),
+            'outlet_from' => __('Outlet Price From'),
+            'outlet_to' => __('Outlet Price To'),
+            'cost' => __('Cost'),
+            'logistic_cost' => __('Logistic Cost'),
+            'weight' => __('Weight'),
+        ];
+        ?>
+
+        <table class="changes-table table-drag-scroll">
+            <thead>
+                <tr>
+                    <th class="field-name-header"><?= $block->escapeHtml(__('Field')) ?></th>
+                    <th class="old-value-header"><?= $block->escapeHtml(__('Old Value')) ?></th>
+                    <th class="arrow-header"></th>
+                    <th class="new-value-header"><?= $block->escapeHtml(__('New Value')) ?></th>
+                    <th class="actions-header"><?= $block->escapeHtml(__('Actions')) ?></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($fields as $key => $label):
+                    $value = $requestData->getData($key);
+                    $oldValue = $originalProduct->getData($key) ?? null;
+
+                    if (in_array($key, ['sale_from', 'sale_to', 'outlet_from', 'outlet_to']) && $value) {
+                        $value = $block->formatDateForDisplay($value);
+                    }
+                    if (in_array($key, ['sale_from', 'sale_to', 'outlet_from', 'outlet_to']) && $oldValue) {
+                        $oldValue = $block->formatDateForDisplay($oldValue);
+                    }
+
+                    if (in_array($key, ['price','sale_price','outlet_price','cost','logistic_cost','weight']) && $value) {
+                        $value = $block->formatPrice($value);
+                    }
+                    if (in_array($key, ['price','sale_price','outlet_price','cost','logistic_cost','weight']) && $oldValue) {
+                        $oldValue = $block->formatPrice($oldValue);
+                    }
+
+                    // Check if field has been edited
+                    $editedFields = $block->getEditedFields();
+                    $approvedFields = $block->getApprovedFields();
+                    $rejectedFields = $block->getRejectedFields();
+                    $isEdited = in_array($key, $editedFields);
+                    $isApproved = in_array($key, $approvedFields);
+                    $isRejected = in_array($key, $rejectedFields);
+                    ?>
+                    <tr class="change-row" data-field="<?= $block->escapeHtmlAttr($key) ?>">
+                        <td class="field-name">
+                            <span class="change-label"><?= $block->escapeHtml($label) ?>:</span>
+                        </td>
+                        <td class="old-value">
+                            <?php if ($key === 'image'): ?>
+                                <?php if (!$isNewProduct): ?>
+                                    <span class="change-old">
+                                        <img src="<?= $block->escapeUrl($block->getProductImageUrl($oldValue ?? '')) ?>"
+                                             alt="<?= $block->escapeHtml(__('Old Product Image')) ?>"
+                                             class="product-image old-image" />
+                                    </span>
+                                <?php else: ?>
+                                    <span class="change-old">-</span>
+                                <?php endif; ?>
+
+                            <?php elseif ($key == 'qty_adjustment'): ?>
+                                <?php
+                                    $oldQty = $originalProduct->getData('qty');
+                                    $class = $oldValue && $oldValue > 0 ? 'success' : 'error';
+                                    $displayOldValue = $oldValue && $oldValue > 0 ? '(+' . $oldValue . ')' : '('. $oldValue . ')';
+                                ?>
+
+                                <?php if (!$isNewProduct): ?>
+                                    <span class="change-old">
+                                        <?= $block->escapeHtml($oldQty != '' ? $oldQty : '-') ?>
+
+                                        <?php if ($oldValue): ?>
+                                            <span class="<?= $class ?>"><?= $displayOldValue ?></span>
+                                        <?php endif; ?>
+                                    </span>
+                                <?php else: ?>
+                                    <span class="change-old">-</span>
+                                <?php endif; ?>
+                            <?php else: ?>
+                                <?php if (!$isNewProduct && $oldValue !== null): ?>
+                                    <?php $displayOldValue = $key === 'status' ? (($oldValue == 1) ? __('Active') : __('Inactive')) : $oldValue; ?>
+                                    <span class="change-old">
+                                        <?= $block->escapeHtml($displayOldValue !== '' ? $displayOldValue : '-') ?>
+                                    </span>
+                                <?php else: ?>
+                                    <span class="change-old">-</span>
+                                <?php endif; ?>
+                            <?php endif; ?>
+                        </td>
+                        <td class="arrow-cell">
+                            <?php if (!$isNewProduct && $oldValue !== null): ?>
+                                <span class="change-arrow">→</span>
+                            <?php endif; ?>
+                        </td>
+                        <td class="new-value">
+                            <?php if ($key === 'image'): ?>
+                                <span class="change-value">
+                                    <img src="<?= $block->escapeUrl($block->getProductImageUrl($value ?? '')) ?>"
+                                         alt="<?= $block->escapeHtml(__('New Product Image')) ?>"
+                                         class="product-image" />
+                                </span>
+
+                            <?php elseif ($key == 'qty_adjustment'): ?>
+                                <?php
+                                $oldQty = $originalProduct->getData('qty');
+                                $class = $value && $value > 0 ? 'success' : 'error';
+                                $displayNewValue = $value && $value > 0 ? '(+' . $value . ')' : '('. $value . ')';
+                                ?>
+                                <span class="change-value">
+                                    <?= $block->escapeHtml($oldQty != '' ? $oldQty : '0') ?>
+
+                                    <?php if ($value): ?>
+                                        <span class="<?= $class ?>"><?= $displayNewValue ?></span>
+                                    <?php endif; ?>
+                                </span>
+                            <?php else: ?>
+                                <span class="change-value">
+                                    <?php if ($value === null || $value === ''): ?>
+                                        -
+                                    <?php else: ?>
+                                        <?php $displayValue = $key === 'status' ? (($value == 1) ? __('Active') : __('Inactive')) : $value; ?>
+                                        <?= $block->escapeHtml($displayValue) ?>
+                                    <?php endif; ?>
+                                </span>
+                            <?php endif; ?>
+                        </td>
+                        <td class="actions-cell">
+                            <?php if ($isEdited && !$isApproved && !$isRejected && $canApproveReject): ?>
+                                <div class="field-actions">
+                                    <button class="field-btn field-approve" data-field="<?= $block->escapeHtmlAttr($key) ?>" data-action="approveField">
+                                        <span class="field-btn-icon">✓</span>
+                                    </button>
+                                    <button class="field-btn field-reject" data-field="<?= $block->escapeHtmlAttr($key) ?>" data-action="rejectField">
+                                        <span class="field-btn-icon">✗</span>
+                                    </button>
+                                </div>
+                            <?php elseif ($isApproved): ?>
+                                <span class="field-status approved"><?= $block->escapeHtml(__('Approved')) ?></span>
+                            <?php elseif ($isRejected): ?>
+                                <span class="field-status rejected"><?= $block->escapeHtml(__('Rejected')) ?></span>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="detail-actions">
+        <button class="action-btn btn-reject-all <?= $canApproveReject ? '' : 'disabled' ?>"
+                data-action="rejectAll"
+                data-id="<?= $requestData->getId() ?>"
+            <?= $canApproveReject ? '' : 'disabled' ?>>
+            <?= $block->escapeHtml(__('Reject All')) ?>
+        </button>
+
+        <button class="action-btn btn-approve-all <?= $canApproveReject ? '' : 'disabled' ?>"
+                data-action="approveAll"
+                data-id="<?= $requestData->getId() ?>"
+                <?= $canApproveReject ? '' : 'disabled' ?>>
+            <?= $block->escapeHtml(__('Approve All')) ?>
+        </button>
+    </div>
+</div>
+

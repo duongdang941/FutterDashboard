@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Ecentura. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" layout="1column" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <head>
+        <css src="Ecentura_FutterDashboard::css/main.css"/>
+        <css src="Ecentura_FutterDashboard::css/pages/product/product.css"/>
+        <css src="Ecentura_FutterDashboard::css/pages/dashboard/dashboard.css"/>
+    </head>
+    <body>
+        <attribute name="class" value="futter-dashboard"/>
+        <referenceContainer name="content">
+            <container name="futter.dashboard.wrapper" htmlTag="div" htmlClass="dashboard-container">
+                <block class="Ecentura\FutterDashboard\Block\Dashboard\Component\Sidebar"
+                       name="futter.dashboard.component.sidebar"
+                       template="Ecentura_FutterDashboard::dashboard/component/sidebar.phtml"/>
+
+                <container name="futter.dashboard.main" htmlTag="main" htmlClass="main-content">
+                    <block class="Ecentura\FutterDashboard\Block\Dashboard\Component\Header" name="futter.dashboard.component.header"
+                           template="Ecentura_FutterDashboard::dashboard/component/header.phtml" cacheable="false">
+
+                    </block>
+
+                    <block class="Ecentura\FutterDashboard\Block\Dashboard\Index"
+                           name="futter.dashboard.content"
+                           template="Ecentura_FutterDashboard::dashboard/index.phtml" cacheable="false">
+                    </block>
+                </container>
+            </container>
+
+            <block class="Ecentura\FutterDashboard\Block\Dashboard\Index"
+                   name="futter.dashboard.js.init"
+                   template="Ecentura_FutterDashboard::js/init.phtml" cacheable="false"/>
+            </referenceContainer>
+
+        <move element="messages" destination="futter.dashboard.main" after="futter.dashboard.component.header"/>
+    </body>
+</page>

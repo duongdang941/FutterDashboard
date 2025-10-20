@@ -1,0 +1,899 @@
+<?php
+/**
+ * Product Create Modal Template
+ * @var \Ecentura\FutterDashboard\Block\Product\Create $block
+ */
+?>
+
+<style>
+/* Modal Styles */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-container {
+    background: white;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 800px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    animation: modalSlideIn 0.3s ease-out;
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.modal-header {
+    padding: 20px 25px;
+    border-bottom: 1px solid #e0e0e0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h2 {
+    margin: 0;
+    color: #333;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: #666;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-close:hover {
+    color: #333;
+}
+
+.modal-body {
+    padding: 25px;
+}
+
+.modal-footer {
+    padding: 20px 25px;
+    border-top: 1px solid #e0e0e0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Progress Steps */
+.progress-indicator {
+    margin-bottom: 30px;
+}
+
+.progress-steps {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+    padding: 0 20px;
+}
+
+.step {
+    display: flex;
+    align-items: center;
+    color: #999;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0 20px;
+}
+
+.step.active {
+    color: #007bff;
+}
+
+.step.completed {
+    color: #28a745;
+}
+
+.step-number {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #f8f9fa;
+    border: 2px solid #e0e0e0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 8px;
+    font-weight: 600;
+}
+
+.step.active .step-number {
+    background: #007bff;
+    color: white;
+    border-color: #007bff;
+}
+
+.step.completed .step-number {
+    background: #28a745;
+    color: white;
+    border-color: #28a745;
+}
+
+.progress-bar {
+    height: 4px;
+    background: #e0e0e0;
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: #007bff;
+    transition: width 0.3s ease;
+}
+
+/* Form Steps */
+.form-step {
+    display: none;
+}
+
+.form-step.active {
+    display: block;
+}
+
+.step-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 20px;
+}
+
+/* Form Groups */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #333;
+    font-size: 14px;
+}
+
+.form-label.required::after {
+    content: ' *';
+    color: #dc3545;
+}
+
+.form-control {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+    transition: border-color 0.2s ease;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+}
+
+.input-group {
+    display: flex;
+    align-items: center;
+}
+
+.input-prefix {
+    background: #f8f9fa;
+    border: 1px solid #ddd;
+    border-right: none;
+    padding: 12px 16px;
+    border-radius: 6px 0 0 6px;
+    font-weight: 600;
+    color: #666;
+}
+
+.input-group .form-control {
+    border-radius: 0 6px 6px 0;
+}
+
+/* Form Rows */
+.form-row {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.col-4 {
+    flex: 0 0 calc(33.333% - 11px);
+}
+
+.col-6 {
+    flex: 0 0 calc(50% - 8px);
+}
+
+/* Buttons */
+.btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+}
+
+.btn-primary {
+    background: #007bff;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #0056b3;
+}
+
+.btn-success {
+    background: #28a745;
+    color: white;
+}
+
+.btn-success:hover {
+    background: #1e7e34;
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #545b62;
+}
+
+.btn-outline {
+    background: transparent;
+    color: #007bff;
+    border: 1px solid #007bff;
+}
+
+.btn-outline:hover {
+    background: #007bff;
+    color: white;
+}
+
+/* Footer Actions */
+.footer-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.step-navigation {
+    display: flex;
+    gap: 12px;
+}
+
+/* Image Upload */
+.image-upload-area {
+    position: relative;
+}
+
+.image-input {
+    display: none;
+}
+
+.upload-zone {
+    border: 2px dashed #ddd;
+    border-radius: 8px;
+    padding: 40px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+}
+
+.upload-zone:hover {
+    border-color: #007bff;
+}
+
+.upload-icon {
+    font-size: 48px;
+    color: #ccc;
+    margin-bottom: 16px;
+}
+
+.upload-text .primary-text {
+    display: block;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 4px;
+}
+
+.upload-text .secondary-text {
+    color: #666;
+    font-size: 12px;
+}
+
+.image-preview-container {
+    position: relative;
+    display: inline-block;
+}
+
+.image-preview-container img {
+    max-width: 200px;
+    max-height: 200px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+}
+
+.remove-image-btn {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Checkbox */
+.checkbox-wrapper {
+    display: flex;
+    align-items: center;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    margin: 0;
+}
+
+.checkbox-input {
+    display: none;
+}
+
+.checkbox-custom {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #ddd;
+    border-radius: 4px;
+    margin-right: 8px;
+    position: relative;
+    transition: all 0.2s ease;
+}
+
+.checkbox-input:checked + .checkbox-custom {
+    background: #007bff;
+    border-color: #007bff;
+}
+
+.checkbox-input:checked + .checkbox-custom::after {
+    content: '✓';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/* Pricing Sections */
+.pricing-section {
+    margin-bottom: 30px;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.section-subtitle {
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 16px;
+}
+
+/* Field Errors */
+.field-error {
+    color: #dc3545;
+    font-size: 12px;
+    margin-top: 4px;
+    display: none;
+}
+
+.field-error.show {
+    display: block;
+}
+</style>
+
+<!-- Modal Overlay -->
+<div id="product-modal-overlay" class="modal-overlay" style="display: none;">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h2 class="modal-title"><?= __('Create New Product') ?></h2>
+            <button type="button" class="modal-close" data-action="close-modal">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24">
+                    <path fill="currentColor" d="M20 8.7H4a.75.75 0 1 1 0-1.5h16a.75.75 0 0 1 0 1.5Z"/>
+                    <path fill="currentColor" d="M16.44 20.75H7.56A2.4 2.4 0 0 1 5 18.49V8a.75.75 0 0 1 1.5 0v10.49c0 .41.47.76 1 .76h8.88c.56 0 1-.35 1-.76V8A.75.75 0 1 1 19 8v10.49a2.4 2.4 0 0 1-2.56 2.26Zm.12-13a.74.74 0 0 1-.75-.75V5.51c0-.41-.48-.76-1-.76H9.22c-.55 0-1 .35-1 .76V7a.75.75 0 1 1-1.5 0V5.51a2.41 2.41 0 0 1 2.5-2.26h5.56a2.41 2.41 0 0 1 2.53 2.26V7a.75.75 0 0 1-.75.76Z"/>
+                    <path fill="currentColor" d="M10.22 17a.76.76 0 0 1-.75-.75v-4.53a.75.75 0 0 1 1.5 0v4.52a.75.75 0 0 1-.75.76Zm3.56 0a.75.75 0 0 1-.75-.75v-4.53a.75.75 0 0 1 1.5 0v4.52a.76.76 0 0 1-.75.76Z"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="modal-body">
+            <div class="modal-content">
+                <!-- Progress Indicator -->
+                <div class="progress-indicator">
+                    <div class="progress-steps">
+                        <div class="step active" data-step="1">
+                            <span class="step-number">1</span>
+                            <span class="step-label"><?= __('Basic Info') ?></span>
+                        </div>
+                        <div class="step" data-step="2">
+                            <span class="step-number">2</span>
+                            <span class="step-label"><?= __('Pricing') ?></span>
+                        </div>
+                        <div class="step" data-step="3">
+                            <span class="step-number">3</span>
+                            <span class="step-label"><?= __('Inventory') ?></span>
+                        </div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 33.33%;"></div>
+                    </div>
+                </div>
+
+                <!-- Form Container -->
+                <form id="modal-product-form" class="modal-form" action="<?= $block->getFormAction() ?>" method="post" enctype="multipart/form-data">
+                    <?= $block->getBlockHtml('formkey') ?>
+
+                    <!-- Step 1: Basic Information -->
+                    <div class="form-step active" data-step="1">
+                        <div class="step-content">
+                            <h3 class="step-title"><?= __('Basic Information') ?></h3>
+
+                            <!-- Product Image -->
+                            <div class="form-group">
+                                <label for="modal-image" class="form-label">
+                                    <?= __('Product Image') ?>
+                                </label>
+                                <div class="image-upload-area">
+                                    <input type="file"
+                                           id="modal-image"
+                                           name="image"
+                                           accept="image/*"
+                                           class="image-input">
+                                    <div class="upload-zone" data-action="trigger-file-input" data-target="modal-image">
+                                        <div class="upload-icon">
+                                            <i class="icon-camera"></i>
+                                        </div>
+                                        <div class="upload-text">
+                                            <span class="primary-text"><?= __('Upload Product Image') ?></span>
+                                            <span class="secondary-text"><?= __('Click to browse or drag & drop') ?></span>
+                                        </div>
+                                    </div>
+                                    <div class="image-preview-container" id="modal-image-preview" style="display: none;">
+                                        <img id="modal-preview-img" src="" alt="Preview">
+                                        <button type="button" class="remove-image-btn" data-action="remove-modal-image">
+                                            <i class="icon-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Product Name -->
+                            <div class="form-group">
+                                <label for="modal-name" class="form-label required">
+                                    <?= __('Product Name') ?> *
+                                </label>
+                                <input type="text"
+                                       id="modal-name"
+                                       name="name"
+                                       class="form-control"
+                                       placeholder="<?= __('Enter product name') ?>"
+                                       required>
+                                <div class="field-error" id="name-error"></div>
+                            </div>
+
+                            <!-- SKU -->
+                            <div class="form-group">
+                                <label for="modal-sku" class="form-label required">
+                                    <?= __('SKU') ?> *
+                                </label>
+                                <input type="text"
+                                       id="modal-sku"
+                                       name="sku"
+                                       class="form-control"
+                                       placeholder="<?= __('Enter SKU') ?>"
+                                       required>
+                                <div class="field-error" id="sku-error"></div>
+                            </div>
+
+                            <!-- EAN -->
+                            <div class="form-group">
+                                <label for="modal-ean" class="form-label">
+                                    <?= __('EAN') ?>
+                                </label>
+                                <input type="text"
+                                       id="modal-ean"
+                                       name="ean"
+                                       class="form-control"
+                                       placeholder="<?= __('Enter EAN code') ?>">
+                            </div>
+
+                            <!-- Active Status -->
+                            <div class="form-group">
+                                <div class="checkbox-wrapper">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox"
+                                               id="modal-status"
+                                               name="status"
+                                               value="1"
+                                               checked
+                                               class="checkbox-input">
+                                        <span class="checkbox-custom"></span>
+                                        <span class="checkbox-text"><?= __('Active Status') ?> *</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Pricing -->
+                    <div class="form-step" data-step="2">
+                        <div class="step-content">
+                            <h3 class="step-title"><?= __('Pricing Information') ?></h3>
+
+                            <!-- Price -->
+                            <div class="form-group">
+                                <label for="modal-price" class="form-label required">
+                                    <?= __('Price') ?> *
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-prefix">$</span>
+                                    <input type="number"
+                                           id="modal-price"
+                                           name="price"
+                                           class="form-control"
+                                           placeholder="0.00"
+                                           min="0"
+                                           step="0.01"
+                                           required>
+                                </div>
+                                <div class="field-error" id="price-error"></div>
+                            </div>
+
+                            <!-- Sale Price Section -->
+                            <div class="pricing-section">
+                                <h4 class="section-subtitle"><?= __('Sale Price') ?></h4>
+
+                                <div class="form-row">
+                                    <div class="form-group col-4">
+                                        <label for="modal-sale-price" class="form-label">
+                                            <?= __('Sale Price') ?>
+                                        </label>
+                                        <div class="input-group">
+                                            <span class="input-prefix">$</span>
+                                            <input type="number"
+                                                   id="modal-sale-price"
+                                                   name="sale_price"
+                                                   class="form-control"
+                                                   placeholder="0.00"
+                                                   min="0"
+                                                   step="0.01">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group col-4">
+                                        <label for="modal-sale-from" class="form-label">
+                                            <?= __('From Date') ?>
+                                        </label>
+                                        <input type="date"
+                                               id="modal-sale-from"
+                                               name="sale_from"
+                                               class="form-control">
+                                    </div>
+
+                                    <div class="form-group col-4">
+                                        <label for="modal-sale-to" class="form-label">
+                                            <?= __('To Date') ?>
+                                        </label>
+                                        <input type="date"
+                                               id="modal-sale-to"
+                                               name="sale_to"
+                                               class="form-control">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Outlet Price Section -->
+                            <div class="pricing-section">
+                                <h4 class="section-subtitle"><?= __('Outlet Price') ?></h4>
+
+                                <div class="form-row">
+                                    <div class="form-group col-4">
+                                        <label for="modal-outlet-price" class="form-label">
+                                            <?= __('Outlet Price') ?>
+                                        </label>
+                                        <div class="input-group">
+                                            <span class="input-prefix">$</span>
+                                            <input type="number"
+                                                   id="modal-outlet-price"
+                                                   name="outlet_price"
+                                                   class="form-control"
+                                                   placeholder="0.00"
+                                                   min="0"
+                                                   step="0.01">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group col-4">
+                                        <label for="modal-outlet-from" class="form-label">
+                                            <?= __('From Date') ?>
+                                        </label>
+                                        <input type="date"
+                                               id="modal-outlet-from"
+                                               name="outlet_from"
+                                               class="form-control">
+                                    </div>
+
+                                    <div class="form-group col-4">
+                                        <label for="modal-outlet-to" class="form-label">
+                                            <?= __('To Date') ?>
+                                        </label>
+                                        <input type="date"
+                                               id="modal-outlet-to"
+                                               name="outlet_to"
+                                               class="form-control">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Inventory -->
+                    <div class="form-step" data-step="3">
+                        <div class="step-content">
+                            <h3 class="step-title"><?= __('Inventory & Logistics') ?></h3>
+
+                            <div class="form-row">
+                                <!-- Cost -->
+                                <div class="form-group col-6">
+                                    <label for="modal-cost" class="form-label">
+                                        <?= __('Cost') ?>
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-prefix">$</span>
+                                        <input type="number"
+                                               id="modal-cost"
+                                               name="cost"
+                                               class="form-control"
+                                               placeholder="0.00"
+                                               value="0"
+                                               min="0"
+                                               step="0.01">
+                                    </div>
+                                </div>
+
+                                <!-- Logistic Cost -->
+                                <div class="form-group col-6">
+                                    <label for="modal-logistic-cost" class="form-label">
+                                        <?= __('Logistic Cost') ?>
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-prefix">$</span>
+                                        <input type="number"
+                                               id="modal-logistic-cost"
+                                               name="logistic_cost"
+                                               class="form-control"
+                                               placeholder="0.00"
+                                               value="0"
+                                               min="0"
+                                               step="0.01">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <!-- Weight -->
+                                <div class="form-group col-6">
+                                    <label for="modal-weight" class="form-label">
+                                        <?= __('Weight (kg)') ?>
+                                    </label>
+                                    <input type="number"
+                                           id="modal-weight"
+                                           name="weight"
+                                           class="form-control"
+                                           placeholder="0.00"
+                                           value="0"
+                                           min="0"
+                                           step="0.01">
+                                </div>
+
+                                <!-- Quantity -->
+                                <div class="form-group col-6">
+                                    <label for="modal-qty" class="form-label">
+                                        <?= __('Quantity') ?>
+                                    </label>
+                                    <input type="number"
+                                           id="modal-qty"
+                                           name="qty"
+                                           class="form-control"
+                                           placeholder="1"
+                                           value="1"
+                                           min="1"
+                                           step="1">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <div class="footer-actions">
+                <button type="button" class="btn btn-secondary" data-action="close-modal">
+                    <?= __('Cancel') ?>
+                </button>
+
+                <div class="step-navigation">
+                    <button type="button" class="btn btn-outline" id="prev-step-btn" data-action="previous-step" style="display: none;">
+                        <?= __('Previous') ?>
+                    </button>
+
+                    <button type="button" class="btn btn-primary" id="next-step-btn" data-action="next-step">
+                        <?= __('Next') ?>
+                    </button>
+
+                    <button type="button" class="btn btn-success" id="save-product-btn" data-action="save-modal-product" style="display: none;">
+                        <?= __('Save Product') ?>
+                    </button>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+</div>
+
+<script>
+// Modal configuration
+window.productModalConfig = {
+    currentStep: 1,
+    totalSteps: 3,
+    formAction: '<?= $block->getFormAction() ?>'
+};
+
+// Modal form data management with localStorage
+class ModalFormManager {
+    constructor() {
+        this.storageKey = 'modal_product_form_data';
+        this.form = null;
+        this.init();
+    }
+
+    init() {
+        document.addEventListener('DOMContentLoaded', () => {
+            this.form = document.getElementById('modal-product-form');
+            if (this.form) {
+                this.loadFormData();
+                this.bindEvents();
+            }
+        });
+    }
+
+    bindEvents() {
+        // Save form data on input changes
+        this.form.addEventListener('input', () => {
+            this.saveFormData();
+        });
+
+        // Save form data on select changes
+        this.form.addEventListener('change', () => {
+            this.saveFormData();
+        });
+
+        // Clear form data when form is submitted successfully
+        this.form.addEventListener('submit', () => {
+            // Clear localStorage after successful submission
+            setTimeout(() => {
+                this.clearFormData();
+            }, 1000);
+        });
+    }
+
+    saveFormData() {
+        const formData = new FormData(this.form);
+        const data = {};
+
+        // Convert FormData to regular object
+        for (let [key, value] of formData.entries()) {
+            data[key] = value;
+        }
+
+        // Save to localStorage
+        localStorage.setItem(this.storageKey, JSON.stringify(data));
+    }
+
+    loadFormData() {
+        const savedData = localStorage.getItem(this.storageKey);
+        if (savedData) {
+            try {
+                const data = JSON.parse(savedData);
+                this.populateForm(data);
+            } catch (e) {
+                console.warn('Failed to load saved form data:', e);
+            }
+        }
+    }
+
+    populateForm(data) {
+        Object.keys(data).forEach(key => {
+            const field = this.form.querySelector(`[name="${key}"]`);
+            if (field) {
+                if (field.type === 'checkbox') {
+                    field.checked = data[key] === '1' || data[key] === 'on';
+                } else {
+                    field.value = data[key];
+                }
+            }
+        });
+    }
+
+    clearFormData() {
+        localStorage.removeItem(this.storageKey);
+    }
+
+    // Method to manually clear form data (can be called from outside)
+    clearDraft() {
+        this.clearFormData();
+        if (this.form) {
+            this.form.reset();
+        }
+    }
+}
+
+// Initialize form manager
+const modalFormManager = new ModalFormManager();
+
+// Make clearDraft available globally for button actions
+window.clearModalDraft = () => {
+    modalFormManager.clearDraft();
+};
+</script>

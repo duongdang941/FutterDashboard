@@ -1,0 +1,83 @@
+/* Notification component styles */
+.notification-container {
+    position: fixed;
+    top: 100px;
+    right: 20px;
+    z-index: 1000;
+    min-width: 300px;
+    max-width: 500px;
+
+    .notification-content {
+        background: var(--color-danger);
+        color: var(--text-white);
+        padding: 16px 20px;
+        border-radius: 8px;
+        box-shadow: var(--shadow-md);
+        border-left: 4px solid var(--color-danger-hover);
+        animation: slideInRight 0.3s ease-out;
+
+        .notification-message {
+            font-size: 14px;
+            font-weight: 500;
+        }
+    }
+
+    &.success {
+        .notification-content {
+            background: var(--color-success);
+            border-left-color: var(--color-success-hover);
+        }
+    }
+
+    &.error {
+        .notification-content {
+            background: var(--color-danger);
+            border-left-color: var(--color-danger-hover);
+        }
+    }
+
+    &.info {
+        .notification-content {
+            background: var(--color-info);
+            border-left-color: var(--color-info);
+        }
+    }
+
+    &.warning {
+        .notification-content {
+            background: var(--color-warning);
+            border-left-color: var(--color-warning);
+            color: var(--text-dark);
+        }
+    }
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* Responsive notification */
+@media (max-width: 768px) {
+    .notification-container {
+        top: 10px;
+        right: 10px;
+        left: 10px;
+        min-width: auto;
+        max-width: none;
+
+        .notification-content {
+            padding: 12px 16px;
+
+            .notification-message {
+                font-size: 13px;
+            }
+        }
+    }
+}

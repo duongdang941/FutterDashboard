@@ -1,0 +1,162 @@
+<?php
+/**
+ * @var \Ecentura\FutterDashboard\Block\Supplier\OrderHistory $block
+ */
+?>
+
+<div id="order-history"
+     data-template-url="<?= $block->escapeUrl($block->getUrl('dashboard/supplier/template')) ?>"
+     data-export-url="<?= $block->escapeUrl($block->getUrl('dashboard/supplier/export')) ?>"
+     data-current-sort="<?= $block->escapeHtmlAttr(strtolower($block->getRequest()->getParam('sort', 'entity_id'))) ?>"
+     data-current-dir="<?= $block->escapeHtmlAttr(strtolower($block->getRequest()->getParam('dir', 'desc'))) ?>">
+    <!-- Filters -->
+    <form id="history-filters-form" method="get" class="filters-form">
+        <section class="action-bottom-metrics">
+            <div class="toolbar-actions">
+                <div class="action-buttons">
+                    <button class="btn-icon filter-toggle" type="button" aria-expanded="false" aria-controls="historyFilterContainer">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24">
+                            <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M4 4h16v2.172a2 2 0 0 1-.586 1.414L15 12v7l-6 2v-8.5L4.52 7.572A2 2 0 0 1 4 6.227V4z" />
+                        </svg>
+                    </button>
+                    <button type="button" class="btn btn-primary" id="export-csv">
+                        <?= $block->escapeHtml(__('Export CSV')) ?>
+                    </button>
+                    <span id="selection-info" style="margin-left:8px;color:var(--text-muted);"></span>
+                </div>
+            </div>
+        </section>
+
+        <div class="filter-container" id="historyFilterContainer" style="display:none;">
+            <div class="filter-panel">
+                <div class="filter-group">
+                    <label for="sku">SKU</label>
+                    <input type="text" id="sku" name="sku"
+                        value="<?= $block->escapeHtmlAttr($block->getRequest()->getParam('sku', '')) ?>"
+                        placeholder="<?= $block->escapeHtml(__('Filter by SKU')) ?>">
+                </div>
+                <div class="filter-group">
+                    <label for="supplier_name"><?= $block->escapeHtml(__('Supplier Name')) ?></label>
+                    <input type="text" id="supplier_name" name="supplier_name"
+                        value="<?= $block->escapeHtmlAttr($block->getRequest()->getParam('supplier_name', '')) ?>"
+                        placeholder="<?= $block->escapeHtml(__('Filter by Supplier Name')) ?>">
+                </div>
+                <div class="filter-group filter-group--range">
+                    <label><?= $block->escapeHtml(__('Date Range')) ?></label>
+                    <div class="range-inputs">
+                        <input type="date" id="date_from" name="date_from"
+                            value="<?= $block->escapeHtmlAttr($block->getRequest()->getParam('date_from', '')) ?>"
+                            placeholder="<?= $block->escapeHtml(__('From Date')) ?>">
+                        <span>-</span>
+                        <input type="date" id="date_to" name="date_to"
+                            value="<?= $block->escapeHtmlAttr($block->getRequest()->getParam('date_to', '')) ?>"
+                            placeholder="<?= $block->escapeHtml(__('To Date')) ?>">
+                    </div>
+                </div>
+                <div class="filter-group filter-group--range">
+                    <label><?= $block->escapeHtml(__('Delivered Date Range')) ?></label>
+                    <div class="range-inputs">
+                        <input type="date" id="delivered_from" name="delivered_from"
+                            value="<?= $block->escapeHtmlAttr($block->getRequest()->getParam('delivered_from', '')) ?>"
+                            placeholder="<?= $block->escapeHtml(__('From Date')) ?>">
+                        <span>-</span>
+                        <input type="date" id="delivered_to" name="delivered_to"
+                            value="<?= $block->escapeHtmlAttr($block->getRequest()->getParam('delivered_to', '')) ?>"
+                            placeholder="<?= $block->escapeHtml(__('To Date')) ?>">
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-actions">
+                <button type="button" class="btn btn-secondary" id="clear-filters">
+                        <?= $block->escapeHtml(__('Clear Filter')) ?>
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    <?= $block->escapeHtml(__('Search')) ?>
+                </button>
+            </div>
+        </div>
+    </form>
+
+
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th style="width: 40px;">
+                        <input type="checkbox" id="select-all-header" class="order-checkbox select-all-header">
+                    </th>
+                    <?php $currSort = strtolower($block->getRequest()->getParam('sort', 'entity_id')); $currDir = strtolower($block->getRequest()->getParam('dir', 'desc')); ?>
+                    <?php $idClass = 'is-sortable' . ($currSort==='entity_id' ? ' sorted-' . $currDir : ''); ?>
+                    <?php $dateClass = 'is-sortable' . ($currSort==='date' ? ' sorted-' . $currDir : ''); ?>
+                    <?php $skuClass = 'is-sortable' . ($currSort==='sku' ? ' sorted-' . $currDir : ''); ?>
+                    <?php $qtyClass = 'is-sortable' . ($currSort==='qty' ? ' sorted-' . $currDir : ''); ?>
+                    <?php $supplierClass = 'is-sortable' . ($currSort==='supplier_name' ? ' sorted-' . $currDir : ''); ?>
+                    <?php $deliveredClass = 'is-sortable' . ($currSort==='delivered_date' ? ' sorted-' . $currDir : ''); ?>
+                    <th class="<?= $block->escapeHtmlAttr($idClass) ?>">
+                        <a href="#" class="sort-link" data-sort-field="entity_id" data-current="<?= $currSort==='entity_id' ? '1' : '0' ?>" data-dir="<?= $currSort==='entity_id' ? $currDir : 'desc' ?>">
+                            <?= $block->escapeHtml(__('ID')) ?>
+                        </a>
+                    </th>
+                    <th class="<?= $block->escapeHtmlAttr($dateClass) ?>">
+                        <a href="#" class="sort-link" data-sort-field="date" data-current="<?= $currSort==='date' ? '1' : '0' ?>" data-dir="<?= $currSort==='date' ? $currDir : 'asc' ?>">
+                            <?= $block->escapeHtml(__('Date')) ?>
+                        </a>
+                    </th>
+                    <th class="<?= $block->escapeHtmlAttr($skuClass) ?>">
+                        <a href="#" class="sort-link" data-sort-field="sku" data-current="<?= $currSort==='sku' ? '1' : '0' ?>" data-dir="<?= $currSort==='sku' ? $currDir : 'asc' ?>">
+                            <?= $block->escapeHtml(__('SKU')) ?>
+                        </a>
+                    </th>
+                    <th class="<?= $block->escapeHtmlAttr($qtyClass) ?>">
+                        <a href="#" class="sort-link" data-sort-field="qty" data-current="<?= $currSort==='qty' ? '1' : '0' ?>" data-dir="<?= $currSort==='qty' ? $currDir : 'asc' ?>">
+                            <?= $block->escapeHtml(__('Qty')) ?>
+                        </a>
+                    </th>
+                    <th class="<?= $block->escapeHtmlAttr($supplierClass) ?>">
+                        <a href="#" class="sort-link" data-sort-field="supplier_name" data-current="<?= $currSort==='supplier_name' ? '1' : '0' ?>" data-dir="<?= $currSort==='supplier_name' ? $currDir : 'asc' ?>">
+                            <?= $block->escapeHtml(__('Supplier Name')) ?>
+                        </a>
+                    </th>
+                    <th class="<?= $block->escapeHtmlAttr($deliveredClass) ?>">
+                        <a href="#" class="sort-link" data-sort-field="delivered_date" data-current="<?= $currSort==='delivered_date' ? '1' : '0' ?>" data-dir="<?= $currSort==='delivered_date' ? $currDir : 'asc' ?>">
+                            <?= $block->escapeHtml(__('Delivered on date')) ?>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+            <?php $orders = $block->getSupplierOrderCollection(); ?>
+            <?php if ($orders && $orders->getSize()): ?>
+                <?php foreach ($orders as $order): ?>
+                    <tr>
+                        <td>
+                            <input type="checkbox" class="order-checkbox order-item"
+                                   data-order-id="<?= $block->escapeHtmlAttr($order->getData('entity_id')) ?>"
+                                   value="<?= $block->escapeHtmlAttr($order->getData('entity_id')) ?>">
+                        </td>
+                        <td><?= (int)$order->getData('entity_id') ?></td>
+                        <td><?= $block->escapeHtml($block->formatDateDMY($order->getData('date'))) ?></td>
+                        <td><?= $block->escapeHtml($order->getData('sku')) ?></td>
+                        <td><?= $block->escapeHtml($order->getData('qty')) ?></td>
+                        <td><?= $block->escapeHtml($block->getSupplierName($order->getData('supplier_id'))) ?></td>
+                        <td><?= $block->escapeHtml($order->getData('delivered_date') ? $block->formatDateDMY($order->getData('delivered_date')) : '-') ?></td>
+                    </tr>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <tr>
+                    <td colspan="7"><?= $block->escapeHtml(__('No order history found.')) ?></td>
+                </tr>
+            <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-wrapper">
+        <?= $block->getPagerHtml() ?>
+    </div>
+
+</div>

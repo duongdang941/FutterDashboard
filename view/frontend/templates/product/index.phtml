@@ -1,0 +1,1723 @@
+<?php
+/**
+ * @var \Ecentura\FutterDashboard\Block\Product\ProductList $block
+ */
+
+$cellEnableEditor = $block->getCellEnableEditor();
+$productHasEdited = [];
+$isSuperAdmin = $block->isSuperAdmin();
+?>
+
+<div class="content">
+    <!-- Content Header -->
+    <div class="content-header">
+        <div class="content-header__main">
+            <h1><?= $block->escapeHtml(__('All products')) ?></h1>
+            <?php if ($block->isSuperAdmin()): ?>
+                <button class="btn btn-primary" id="syncProducts">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 768 667">
+                        <path fill="currentColor" d="M563 347h65c0-58-22-113-56-155h-1c-25-30-55-53-91-68c-1 0-2-1-2-1c-6-2-12-6-18-8c-2 0-3-1-5-1c-5-2-12-3-17-4c-2-1-5-2-7-2c-6-1-11-2-17-3h-6c-7-1-15-1-22-1c-50-1-99 14-141 43c-17 12-43 8-54-9c-12-17-7-41 10-53c54-38 117-58 182-58c1 0 1-1 1-1c2 0 3 1 4 1c9 0 18 0 26 1c4 0 7 1 11 1c4 1 9 1 14 2c2 0 4 1 6 1c3 1 8 3 12 4c6 1 13 3 19 5c3 1 6 2 8 3c8 2 16 5 23 8c2 0 3 1 4 1c46 20 87 50 120 90c0 1 1 1 1 2c5 6 10 13 14 19c1 0 1 1 1 2c36 52 58 113 58 181h63L666 500zM0 347l102-154l103 154h-65c0 57 21 109 55 151c1 1 1 2 2 3c5 6 10 12 15 17v1c16 16 35 30 55 41c1 0 1 1 1 1c6 3 13 6 19 8c1 1 3 2 4 2c5 2 10 4 16 6c2 1 4 2 7 2c4 2 10 3 15 4c3 1 6 1 9 2c5 1 10 2 15 2c3 1 5 1 8 1c6 1 14 1 20 1c51 1 100-14 142-44c17-11 43-6 54 11c12 17 7 41-10 53c-54 38-117 58-182 58c-11 0-22-1-33-2c-2 0-4-1-6-1c-6-1-11-1-17-2c-2-1-4-1-5-1c-4-1-10-2-14-3c-6-2-12-3-18-5c-3-1-6-2-10-3c-6-2-14-5-21-8c-2 0-4-1-5-2c-8-4-17-8-24-12c-1 0-2-1-2-1c-27-14-50-32-72-54c0-1-1-1-1-2c-6-6-13-13-19-20c-2-1-3-4-4-6l-12-15c0-1-1-1-1-2c-36-51-58-113-58-181H0z"/>
+                    </svg>
+                    <?= $block->escapeHtml(__('Sync Products')) ?>
+                </button>
+            <?php endif; ?>
+        </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+
+        <?php if(!$block->isSuperAdmin()): ?>
+            <div class="left">
+                <button class="btn btn-primary" id="saveAll"
+                        disabled><?= $block->escapeHtml('Submit Request') ?></button>
+                <button class="btn btn-secondary" id="cancelAll"
+                        disabled><?= $block->escapeHtml(__('Cancel all')) ?></button>
+                <div>
+                    <span class="badge" id="dirtyCount"><?= $block->escapeHtml(__('0')) ?></span>
+                    <span><?= __('Changes') ?></span>
+                </div>
+            </div>
+        <?php endif; ?>
+
+        <div class="toolbar-actions">
+            <div class="search-container">
+                <input type="text" name="filter_search" form="productFilterForm"
+                       value="<?= $block->escapeHtmlAttr($block->getFilterValue('filter_search')) ?>"
+                       placeholder="<?= $block->escapeHtmlAttr(__('Search for products')) ?>"
+                       class="search-input">
+                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" size="16">
+                    <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17.5 17.5L22 22m-2-11a9 9 0 1 0-18 0a9 9 0 0 0 18 0" color="currentColor"></path>
+                </svg>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn-icon filter-toggle" type="button" aria-expanded="false" aria-controls="productFilterContainer">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24">
+                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                              stroke-width="2"
+                              d="M4 4h16v2.172a2 2 0 0 1-.586 1.414L15 12v7l-6 2v-8.5L4.52 7.572A2 2 0 0 1 4 6.227V4z"/>
+                    </svg>
+                </button>
+
+                <?php if ($block->isSuperAdmin() || $block->isAdmin()): ?>
+                    <a class="btn btn-primary" href="<?= $block->getUrl('dashboard/product/create') ?>">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 304 384">
+                            <path fill="currentColor" d="M299 213H171v128h-43V213H0v-42h128V43h43v128h128v42z"/>
+                        </svg>
+                        <?= $block->escapeHtml(__('Add product')) ?>
+                    </a>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+
+    <div class="filter-container" id="productFilterContainer" style="display:none;">
+        <form id="productFilterForm" method="get" action="<?= $block->escapeUrl($block->getFormAction()) ?>" class="filters-form">
+            <input type="hidden" name="p" value="1">
+            <input type="hidden" name="sort" value="<?= $block->escapeHtmlAttr($block->getCurrentSortKey()) ?>">
+            <input type="hidden" name="dir" value="<?= $block->escapeHtmlAttr($block->getSortDirection()) ?>">
+
+            <div class="filter-panel">
+                <div class="filter-group">
+                    <label for="filter-id">ID</label>
+                    <input type="text" id="filter-id" name="filter_id"
+                           value="<?= $block->escapeHtmlAttr($block->getFilterValue('filter_id')) ?>"
+                           placeholder="<?= $block->escapeHtmlAttr(__('Filter by ID')) ?>">
+                </div>
+                <div class="filter-group">
+                    <label for="filter-name"><?= $block->escapeHtml(__('Name')) ?></label>
+                    <input type="text" id="filter-name" name="filter_name"
+                           value="<?= $block->escapeHtmlAttr($block->getFilterValue('filter_name')) ?>"
+                           placeholder="<?= $block->escapeHtmlAttr(__('Filter by name')) ?>">
+                </div>
+                <div class="filter-group">
+                    <label for="filter-sku">SKU</label>
+                    <input type="text" id="filter-sku" name="filter_sku"
+                           value="<?= $block->escapeHtmlAttr($block->getFilterValue('filter_sku')) ?>"
+                           placeholder="<?= $block->escapeHtmlAttr(__('Filter by SKU')) ?>">
+                </div>
+                <div class="filter-group">
+                    <label for="filter-ean">EAN</label>
+                    <input type="text" id="filter-ean" name="filter_ean"
+                           value="<?= $block->escapeHtmlAttr($block->getFilterValue('filter_ean')) ?>"
+                           placeholder="<?= $block->escapeHtmlAttr(__('Filter by EAN')) ?>">
+                </div>
+
+                <?php if ($block->isSuperAdmin()): ?>
+                    <div class="filter-group">
+                        <label for="filter-has-request"><?= $block->escapeHtml(__('Has Request')) ?></label>
+                        <select id="filter-has-request" name="filter_has_request">
+                            <option value="" <?= $block->getFilterValue('filter_has_request') === '' ? 'selected' : '' ?>><?= $block->escapeHtml(__('All')) ?></option>
+                            <option value="1" <?= $block->getFilterValue('filter_has_request') === '1' ? 'selected' : '' ?>><?= $block->escapeHtml(__('Has Request')) ?></option>
+                            <option value="0" <?= $block->getFilterValue('filter_has_request') === '0' ? 'selected' : '' ?>><?= $block->escapeHtml(__('No Request')) ?></option>
+                        </select>
+                    </div>
+                <?php endif; ?>
+
+                <?php if (!$block->isLogistic()): ?>
+                    <div class="filter-group">
+                        <label for="filter-status"><?= $block->escapeHtml(__('Status')) ?></label>
+                        <select id="filter-status" name="filter_status">
+                            <option value="" <?= $block->getFilterValue('filter_status') === '' ? 'selected' : '' ?>><?= $block->escapeHtml(__('All')) ?></option>
+                            <option value="1" <?= $block->getFilterValue('filter_status') === '1' ? 'selected' : '' ?>><?= $block->escapeHtml(__('Active')) ?></option>
+                            <option value="0" <?= $block->getFilterValue('filter_status') === '0' ? 'selected' : '' ?>><?= $block->escapeHtml(__('Inactive')) ?></option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="filter-price"><?= $block->escapeHtml(__('Price')) ?></label>
+                        <input type="text" id="filter-price" name="filter_price"
+                               value="<?= $block->escapeHtmlAttr($block->getFilterValue('filter_price')) ?>"
+                               placeholder="<?= $block->escapeHtmlAttr(__('Filter by price')) ?>">
+                    </div>
+                    <div class="filter-group">
+                        <label for="filter-sale-price"><?= $block->escapeHtml(__('Sale Price')) ?></label>
+                        <input type="text" id="filter-sale-price" name="filter_sale_price"
+                               value="<?= $block->escapeHtmlAttr($block->getFilterValue('filter_sale_price')) ?>"
+                               placeholder="<?= $block->escapeHtmlAttr(__('Filter by sale price')) ?>">
+                    </div>
+                    <div class="filter-group">
+                        <label for="filter-outlet-price"><?= $block->escapeHtml(__('Outlet Price')) ?></label>
+                        <input type="text" id="filter-outlet-price" name="filter_outlet_price"
+                               value="<?= $block->escapeHtmlAttr($block->getFilterValue('filter_outlet_price')) ?>"
+                               placeholder="<?= $block->escapeHtmlAttr(__('Filter by outlet price')) ?>">
+                    </div>
+
+                    <div class="filter-group filter-group--range">
+                        <label><?= $block->escapeHtml(__('Sale Time')) ?></label>
+                        <div class="range-inputs">
+                            <input type="date" id="filter-sale-from" name="filter_sale_from"
+                                   value="<?= $block->escapeHtmlAttr($block->getFilterValue('filter_sale_from')) ?>">
+                            <span>-</span>
+                            <input type="date" id="filter-sale-to" name="filter_sale_to"
+                                   value="<?= $block->escapeHtmlAttr($block->getFilterValue('filter_sale_to')) ?>">
+                        </div>
+                    </div>
+
+                    <div class="filter-group filter-group--range">
+                        <label><?= $block->escapeHtml(__('Outlet Time')) ?></label>
+                        <div class="range-inputs">
+                            <input type="date" id="filter-outlet-from" name="filter_outlet_from"
+                                   value="<?= $block->escapeHtmlAttr($block->getFilterValue('filter_outlet_from')) ?>">
+                            <span>-</span>
+                            <input type="date" id="filter-outlet-to" name="filter_outlet_to"
+                                   value="<?= $block->escapeHtmlAttr($block->getFilterValue('filter_outlet_to')) ?>">
+                        </div>
+                    </div>
+                <?php endif; ?>
+            </div>
+
+            <div class="filter-actions">
+                <a class="btn btn-secondary" href="<?= $block->escapeUrl($block->getResetUrl()) ?>">
+                    <?= $block->escapeHtml(__('Reset filters')) ?>
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <?= $block->escapeHtml(__('Search')) ?>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Products Table -->
+    <div class="table-wrap products-grid table-drag-scroll">
+        <table id="grid">
+            <thead>
+            <tr>
+                <th class="th-compact" style="min-width:40px">
+                    <input type="checkbox" id="selectAll" title="<?= $block->escapeHtmlAttr(__('Select All')) ?>">
+                </th>
+                <th class="th-compact <?= $block->escapeHtmlAttr($block->getSortCssClass('id')) ?>" style="min-width:48px">
+                    <a href="<?= $block->escapeUrl($block->getSortUrl('id')) ?>"><?= $block->escapeHtml(__('ID')) ?></a>
+                </th>
+                <th style="min-width:110px">Image</th>
+                <th class="<?= $block->escapeHtmlAttr($block->getSortCssClass('name')) ?>" style="min-width:160px">
+                    <a href="<?= $block->escapeUrl($block->getSortUrl('name')) ?>"><?= $block->escapeHtml(__('Name')) ?></a>
+                </th>
+                <th class="<?= $block->escapeHtmlAttr($block->getSortCssClass('sku')) ?>" style="min-width:140px">
+                    <a href="<?= $block->escapeUrl($block->getSortUrl('sku')) ?>">SKU</a>
+                </th>
+                <th class="<?= $block->escapeHtmlAttr($block->getSortCssClass('ean')) ?>" style="min-width:120px">
+                    <a href="<?= $block->escapeUrl($block->getSortUrl('ean')) ?>">EAN</a>
+                </th>
+                <?php if (!$block->isLogistic()): ?>
+                    <th class="th-compact <?= $block->escapeHtmlAttr($block->getSortCssClass('status')) ?>" style="min-width:120px">
+                        <a href="<?= $block->escapeUrl($block->getSortUrl('status')) ?>"><?= $block->escapeHtml(__('Active Status')) ?></a>
+                        <br><?= $block->escapeHtml(__('Yes')) ?> / <?= $block->escapeHtml(__('No')) ?></th>
+                    <th class="<?= $block->escapeHtmlAttr($block->getSortCssClass('price')) ?>" style="min-width:120px">
+                        <a href="<?= $block->escapeUrl($block->getSortUrl('price')) ?>"><?= $block->escapeHtml(__('Price in Shop')) ?></a>
+                    </th>
+                    <th class="<?= $block->escapeHtmlAttr($block->getSortCssClass('sale_price')) ?>" style="min-width:150px">
+                        <a href="<?= $block->escapeUrl($block->getSortUrl('sale_price')) ?>"><?= $block->escapeHtml(__('Sale Price')) ?></a>
+                    </th>
+                    <th class="<?= $block->escapeHtmlAttr($block->getSortCssClass('outlet_price')) ?>" style="min-width:150px">
+                        <a href="<?= $block->escapeUrl($block->getSortUrl('outlet_price')) ?>"><?= $block->escapeHtml(__('Outlet Price')) ?></a>
+                    </th>
+                    <th class="<?= $block->escapeHtmlAttr($block->getSortCssClass('cost')) ?>" style="min-width:90px">
+                        <a href="<?= $block->escapeUrl($block->getSortUrl('cost')) ?>"><?= $block->escapeHtml(__('Cost')) ?></a>
+                    </th>
+                    <th class="<?= $block->escapeHtmlAttr($block->getSortCssClass('logistic_cost')) ?>" style="min-width:120px">
+                        <a href="<?= $block->escapeUrl($block->getSortUrl('logistic_cost')) ?>"><?= $block->escapeHtml(__('Logistic Cost')) ?></a>
+                    </th>
+                <?php endif; ?>
+                <th class="<?= $block->escapeHtmlAttr($block->getSortCssClass('weight')) ?>" style="min-width:110px">
+                    <a href="<?= $block->escapeUrl($block->getSortUrl('weight')) ?>"><?= $block->escapeHtml(__('Unit Weight')) ?></a>
+                </th>
+                <?php if (!$block->isLogistic()): ?>
+                    <th class="<?= $block->escapeHtmlAttr($block->getSortCssClass('qty')) ?>" style="min-width:150px">
+                        <a href="<?= $block->escapeUrl($block->getSortUrl('qty')) ?>"><?= $block->escapeHtml(__('Inventory Shop unit')) ?></a>
+                    </th>
+                    <th style="min-width:150px"><?= $block->escapeHtml(__('Inventory Shop Kg')) ?></th>
+                <?php endif; ?>
+
+                <th class="<?= $block->escapeHtmlAttr($block->getSortCssClass('inv_logi_qty')) ?>" style="min-width:150px">
+                    <a href="<?= $block->escapeUrl($block->getSortUrl('inv_logi_qty')) ?>"><?= $block->escapeHtml(__('Inventory Logi unit')) ?></a>
+                </th>
+                <th style="min-width:150px"><?= $block->escapeHtml(__('Inventory Logi Kg')) ?></th>
+                <th style="min-width:150px"><?= $block->escapeHtml(__('Inventory Logi')) ?> <br>
+                    <?= $block->escapeHtml('Unit per MHD') ?></th>
+
+                <?php if ($block->isLogistic()): ?>
+                    <th style="min-width:150px"><?= $block->escapeHtml(__('Order In Progress')) ?></th>
+                    <th style="min-width:150px"><?= $block->escapeHtml(__('Order Delivered')) ?></th>
+                <?php else: ?>
+                    <th style="min-width:160px"><?= $block->escapeHtml(__('Reserved Inventory')) ?></th>
+                <?php endif; ?>
+                <?php if (!$block->isLogistic()): ?>
+                    <th style="min-width:100px"><?= $block->escapeHtml(__('Actions')) ?></th>
+                <?php endif; ?>
+            </tr>
+            </thead>
+
+            <tbody>
+            <?php foreach ($block->getFutterProductCollection() as $product): ?>
+                <?php
+                $draftRequestForProduct = $block->getDraftRequestForProduct($product->getId());
+                $hasEdited = $draftRequestForProduct->getId() ? true : false;
+
+                $cellEdited = $hasEdited ? $block->getCellEdited($draftRequestForProduct) : [];
+
+                $productName = in_array('name', $cellEdited) ? $draftRequestForProduct->getName() : $product->getName();
+                $productSku = in_array('sku', $cellEdited) ? $draftRequestForProduct->getSku() : $product->getSku();
+                $productEan = in_array('ean', $cellEdited) ? $draftRequestForProduct->getEan() : $product->getEan();
+                $productStatus = in_array('status', $cellEdited) ? $draftRequestForProduct->getStatus() : $product->getStatus();
+
+                $productPrice = in_array('price', $cellEdited) ? $draftRequestForProduct->getPrice() : $product->getPrice();
+                $productSalePrice = in_array('sale_price', $cellEdited) ? $draftRequestForProduct->getSalePrice() : $product->getSalePrice();
+                $productSaleFrom = in_array('sale_from', $cellEdited) ? $draftRequestForProduct->getSaleFrom() : $product->getSaleFrom();
+                $productSaleTo = in_array('sale_to', $cellEdited) ? $draftRequestForProduct->getSaleTo() : $product->getSaleTo();
+                $productOutletPrice = in_array('outlet_price', $cellEdited) ? $draftRequestForProduct->getOutletPrice() : $product->getOutletPrice();
+                $productOutletFrom = in_array('outlet_from', $cellEdited) ? $draftRequestForProduct->getOutletFrom() : $product->getOutletFrom();
+                $productOutletTo = in_array('outlet_to', $cellEdited) ? $draftRequestForProduct->getOutletTo() : $product->getOutletTo();
+                $productCost = in_array('cost', $cellEdited) ? $draftRequestForProduct->getCost() : $product->getCost();
+                $productLogisticCost = in_array('logistic_cost', $cellEdited) ? $draftRequestForProduct->getLogisticCost() : $product->getLogisticCost();
+                $productInvLogiQty = in_array('inv_logi_qty', $cellEdited)  ? $draftRequestForProduct->getInvLogiQty() : $product->getInvLogiQty();
+
+                $productWeight = in_array('weight', $cellEdited) ? $draftRequestForProduct->getWeight() : $product->getWeight();
+                $productImage = in_array('image', $cellEdited) ? $draftRequestForProduct->getImage() : $product->getImage();
+                $productQty = in_array('qty', $cellEdited) ? $draftRequestForProduct->getQty() : $product->getQty();
+                $productQtyAdjustment = in_array('qty_adjustment', $cellEdited) ? $draftRequestForProduct->getQtyAdjustment() : $product->getQtyAdjustment();
+
+                $saleFromDateValue = $productSaleFrom ? date('Y-m-d', strtotime($productSaleFrom)) : '';
+                $saleToDateValue = $productSaleTo ? date('Y-m-d', strtotime($productSaleTo)) : '';
+                $outletFromDateValue = $productOutletFrom ? date('Y-m-d', strtotime($productOutletFrom)) : '';
+                $outletToDateValue = $productOutletTo ? date('Y-m-d', strtotime($productOutletTo)) : '';
+                $reservedQty = ($productQty ?: 0) - ($productInvLogiQty ?: 0);
+
+                if (!empty($cellEdited)) {
+                    $productHasEdited[] = $product->getId();
+                }
+                ?>
+
+                <tr data-id="<?= $product->getId() ?>"
+                    data-name="<?= $block->escapeHtmlAttr($productName) ?>"
+                    data-sku="<?= $block->escapeHtmlAttr($productSku) ?>"
+                    data-ean="<?= $block->escapeHtmlAttr($productEan) ?>"
+                    data-status="<?= (int)$productStatus ?>"
+                    data-price="<?= $productPrice !== null ? (float)$productPrice : '' ?>"
+                    data-sale-price="<?= $productSalePrice !== null ? (float)$productSalePrice : '' ?>"
+                    data-sale-from="<?= $block->escapeHtmlAttr($saleFromDateValue) ?>"
+                    data-sale-to="<?= $block->escapeHtmlAttr($saleToDateValue) ?>"
+                    data-outlet-price="<?= $productOutletPrice !== null ? (float)$productOutletPrice : '' ?>"
+                    data-outlet-from="<?= $block->escapeHtmlAttr($outletFromDateValue) ?>"
+                    data-outlet-to="<?= $block->escapeHtmlAttr($outletToDateValue) ?>"
+                    data-cost="<?= $productCost !== null ? (float)$productCost : '' ?>"
+                    data-logistic-cost="<?= $productLogisticCost !== null ? (float)$productLogisticCost : '' ?>"
+                    data-weight="<?= $productWeight !== null ? (float)$productWeight : '' ?>"
+                    data-qty="<?= $productQty !== null ? (float)$productQty : '' ?>"
+                    data-qty-adjustment="<?= $productQtyAdjustment !== null ? (float)$productQtyAdjustment : '' ?>"
+                    data-inv-logi-qty="<?= $productInvLogiQty !== null ? (float)$productInvLogiQty : '' ?>"
+                    data-reserved="<?= $reservedQty ?>"
+                >
+                    <td>
+                        <input type="checkbox" class="row-checkbox" data-row-id="<?= $product->getId() ?>"
+                               data-product-id="<?= $product->getProductId() ?>">
+                    </td>
+                    <td><?= $product->getId() ?></td>
+                    <?php
+                    $imageSrc = $hasEdited ? $block->getProductImageUrl($draftRequestForProduct) : $block->getProductImageUrl($product);
+                    ?>
+                    <td class="<?= in_array('image', $cellEnableEditor) ? 'editor' : '' ?><?= in_array('image', $cellEdited) ? ' cell-edited' : '' ?>"
+                        data-field="image"
+                        data-original-value="<?= $block->escapeHtml($product->getImage()) ?>"
+                        data-edited-value="<?= $block->escapeHtml($productImage) ?>">
+                        <img class="img main-image" src="<?= $block->escapeUrl($imageSrc) ?>"
+                             alt="<?= $block->escapeHtml($product->getName()) ?>">
+
+                        <?php if ($isSuperAdmin): ?>
+                            <?= $block->renderPendingRequests($product->getId(), ['image']) ?>
+                        <?php endif; ?>
+
+                        <!-- Image Upload Container - Hidden by default -->
+                        <div class="image-upload-container hidden">
+                            <input type="file" accept="image/*" class="image-file-input hidden">
+                            <div class="upload-placeholder">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                                     viewBox="0 0 512 512">
+                                    <path fill="currentColor"
+                                          d="M256 0Q150 0 75 75T0 256t75 181t181 75t181-75t75-181t-75-181T256 0zm0 469q-88 0-150.5-62.5T43 256t62.5-150.5T256 43t150.5 62.5T469 256t-62.5 150.5T256 469zm13-315l-2-3h-22q-2 0-2 3l-64 42q-14 12-4 30t30 7l30-22v130q0 22 21 22t21-22V211l30 22q20 11 30-7q10-19-6-30z"/>
+                                </svg>
+                            </div>
+                            <div class="image-preview">
+                                <img class="preview-img" src="<?= $block->escapeUrl($imageSrc) ?>"
+                                     alt="<?= $block->escapeHtmlAttr(__('Product Image')) ?>">
+                                <button type="button" class="btn-remove-image">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                                         viewBox="0 0 24 24">
+                                        <path fill="currentColor"
+                                              d="M20 8.7H4a.75.75 0 1 1 0-1.5h16a.75.75 0 0 1 0 1.5Z"/>
+                                        <path fill="currentColor"
+                                              d="M16.44 20.75H7.56A2.4 2.4 0 0 1 5 18.49V8a.75.75 0 0 1 1.5 0v10.49c0 .41.47.76 1 .76h8.88c.56 0 1-.35 1-.76V8A.75.75 0 1 1 19 8v10.49a2.4 2.4 0 0 1-2.56 2.26Zm.12-13a.74.74 0 0 1-.75-.75V5.51c0-.41-.48-.76-1-.76H9.22c-.55 0-1 .35-1 .76V7a.75.75 0 1 1-1.5 0V5.51a2.41 2.41 0 0 1 2.5-2.26h5.56a2.41 2.41 0 0 1 2.53 2.26V7a.75.75 0 0 1-.75.76Z"/>
+                                        <path fill="currentColor"
+                                              d="M10.22 17a.76.76 0 0 1-.75-.75v-4.53a.75.75 0 0 1 1.5 0v4.52a.75.75 0 0 1-.75.76Zm3.56 0a.75.75 0 0 1-.75-.75v-4.53a.75.75 0 0 1 1.5 0v4.52a.76.76 0 0 1-.75.76Z"/>
+                                    </svg>
+                                </button>
+                                <div class="upload-progress hidden">
+                                    <div class="progress-bar"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="<?= in_array('name', $cellEnableEditor) ? 'editor' : '' ?><?= in_array('name', $cellEdited) ? ' cell-edited' : '' ?>"
+                        data-field="name"
+                        data-original-value="<?= $block->escapeHtml($product->getName()) ?>"
+                        data-edited-value="<?= $block->escapeHtml($productName) ?>">
+                        <div class="display-value">
+                            <span class="value" data-field="name"><?= $block->escapeHtml($productName) ?></span>
+                            <?php if ($isSuperAdmin): ?>
+                                <?= $block->renderPendingRequests($product->getId(), ['name']) ?>
+                            <?php endif; ?>
+                        </div>
+                        <div class="edit-input">
+                            <input type="text" value="<?= $block->escapeHtml($productName) ?>">
+                        </div>
+                    </td>
+                    <td class="<?= in_array('sku', $cellEnableEditor) ? 'editor' : '' ?> <?= in_array('sku', $cellEdited) ? ' cell-edited' : '' ?>"
+                        data-field="sku"
+                        data-original-value="<?= $block->escapeHtml($product->getSku()) ?>"
+                        data-edited-value="<?= $block->escapeHtml($productSku) ?>">
+                        <div class="display-value">
+                            <span class="value" data-field="sku"><?= $block->escapeHtml($productSku) ?></span>
+                            <?php if ($isSuperAdmin): ?>
+                                <?= $block->renderPendingRequests($product->getId(), ['sku']) ?>
+                            <?php endif; ?>
+                        </div>
+                        <div class="edit-input">
+                            <input type="text" value="<?= $block->escapeHtml($productSku) ?>">
+                        </div>
+                    </td>
+                    <td class="<?= in_array('ean', $cellEnableEditor) ? 'editor' : '' ?> <?= in_array('ean', $cellEdited) ? ' cell-edited' : '' ?>"
+                        data-field="ean"
+                        data-original-value="<?= $block->escapeHtml($product->getEan()) ?>"
+                        data-edited-value="<?= $block->escapeHtml($productEan) ?>">
+                        <div class="display-value">
+                            <span class="value" data-field="ean"><?= $block->escapeHtml($productEan) ?></span>
+                            <?php if ($isSuperAdmin): ?>
+                                <?= $block->renderPendingRequests($product->getId(), ['ean']) ?>
+                            <?php endif; ?>
+                        </div>
+                        <div class="edit-input">
+                            <input type="text" value="<?= $block->escapeHtml($productEan) ?>">
+                        </div>
+                    </td>
+
+                    <?php if (!$block->isLogistic()): ?>
+                        <td class="<?= in_array('status', $cellEnableEditor) ? 'editor' : '' ?><?= in_array('status', $cellEdited) ? ' cell-edited' : '' ?>"
+                            data-field="status"
+                            data-original-value="<?= $product->getStatus() ?>"
+                            data-edited-value="<?= $productStatus ?>">
+                            <div class="display-value">
+                                    <span class="value tag <?= $productStatus ? 'ok' : 'error' ?>" data-field="status">
+                                        <?= $productStatus ? __('Yes') : __('No') ?>
+                                    </span>
+                                <?php if ($isSuperAdmin): ?>
+                                    <?= $block->renderPendingRequests($product->getId(), ['status']) ?>
+                                <?php endif; ?>
+                            </div>
+                            <div class="edit-input">
+                                <select>
+                                    <option
+                                        value="1" <?= $productStatus == 1 ? 'selected' : '' ?>><?= $block->escapeHtml(__('Yes')) ?></option>
+                                    <option
+                                        value="0" <?= $productStatus == 0 ? 'selected' : '' ?>><?= $block->escapeHtml(__('No')) ?></option>
+                                </select>
+                            </div>
+                        </td>
+                    <?php endif; ?>
+                    <?php if (!$block->isLogistic()): ?>
+                        <td class="<?= in_array('price', $cellEnableEditor) ? 'editor' : '' ?><?= in_array('price', $cellEdited) ? ' cell-edited' : '' ?>"
+                            data-field="price"
+                            data-original-value="<?= number_format($block->getPriceInShop($product), 2, '.', '') ?>"
+                            data-edited-value="<?= $productPrice !== null ? number_format((float)$productPrice, 2, '.', '') : '' ?>">
+                            <div class="display-value">
+                                    <span class="value" data-field="price"
+                                          data-format="price"><?= $block->formatPrice($productPrice) ?></span>
+                                <?php if ($isSuperAdmin): ?>
+                                    <?= $block->renderPendingRequests($product->getId(), ['price']) ?>
+                                <?php endif; ?>
+                            </div>
+                            <div class="edit-input">
+                                <input type="text" class="price-input"
+                                       value="<?= $productPrice !== null ? number_format((float)$productPrice, 2, '.', '') : '' ?>"
+                                       placeholder="<?= $block->escapeHtmlAttr(__('Price')) ?>">
+                            </div>
+                        </td>
+                        <td class="<?= in_array('sale_price', $cellEnableEditor) ? 'editor' : '' ?> composite <?= in_array('sale_price', $cellEdited) || in_array('sale_from', $cellEdited) || in_array('sale_to', $cellEdited) ? ' cell-edited' : '' ?>"
+                            data-field="sale_price">
+                            <div class="display-value">
+                                <div class="value" data-field="sale_price" data-format="price">
+                                    <?= $block->formatPrice($productSalePrice) ?>
+                                </div>
+                                <?php if ($isSuperAdmin): ?>
+                                    <?= $block->renderPendingRequests($product->getId(), ['sale_price', 'sale_from', 'sale_to']) ?>
+                                <?php endif; ?>
+                                <div class="date-range">
+                                        <span class="date-text"><?= $block->escapeHtml(__('From:')) ?>
+                                            <span data-field="sale_from" data-format="date" class="date-value">
+                                                <?= $productSaleFrom ? $block->formatOrderDate($productSaleFrom) : '' ?>
+                                            </span>
+                                        </span>
+                                    <span class="date-text"><?= $block->escapeHtml(__('To:')) ?>
+                                            <span data-field="sale_to" data-format="date" class="date-value">
+                                                <?= $productSaleTo ? $block->formatOrderDate($productSaleTo) : '' ?>
+                                            </span>
+                                        </span>
+                                </div>
+                            </div>
+                            <div class="edit-input">
+                                <div class="child-field" data-subfield="sale_price"
+                                     data-original-value="<?= $block->getSaleFromDate($product) !== null ? number_format((float)$product->getSalePrice(), 2, '.', '') : number_format((float)$product->getSalePrice(), 2, '.', '') ?>"
+                                     data-edited-value="<?= $productSalePrice !== null ? number_format((float)$productSalePrice, 2, '.', '') : '' ?>">
+                                    <input type="text" class="price-input"
+                                           value="<?= $productSalePrice !== null ? number_format((float)$productSalePrice, 2, '.', '') : '' ?>"
+                                           placeholder="<?= $block->escapeHtmlAttr(__('Price')) ?>">
+                                </div>
+                                <div class="date-fields">
+                                    <div class="child-field" data-subfield="sale_from"
+                                         data-original-value="<?= $block->getSaleFromDate($product) ? date('Y-m-d', strtotime($block->getSaleFromDate($product))) : '' ?>"
+                                         data-edited-value="<?= $productSaleFrom ? date('Y-m-d', strtotime($productSaleFrom)) : '' ?>">
+                                        <input type="date"
+                                               value="<?= $productSaleFrom ? date('Y-m-d', strtotime($productSaleFrom)) : '' ?>"
+                                               placeholder="<?= $block->escapeHtmlAttr(__('From')) ?>">
+                                    </div>
+                                    <div class="child-field" data-subfield="sale_to"
+                                         data-original-value="<?= $block->getSaleToDate($product) ? date('Y-m-d', strtotime($block->getSaleToDate($product))) : '' ?>"
+                                         data-edited-value="<?= $productSaleTo ? date('Y-m-d', strtotime($productSaleTo)) : '' ?>">
+                                        <input type="date"
+                                               value="<?= $productSaleTo ? date('Y-m-d', strtotime($productSaleTo)) : '' ?>"
+                                               placeholder="<?= $block->escapeHtmlAttr(__('To')) ?>">
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="<?= in_array('outlet_price', $cellEnableEditor) ? 'editor' : '' ?> composite <?= in_array('outlet_price', $cellEdited) || in_array('outlet_from', $cellEdited) || in_array('outlet_to', $cellEdited) ? ' cell-edited' : '' ?>"
+                            data-field="outlet_price">
+                            <div class="display-value">
+                                <div class="value" data-field="outlet_price" data-format="price">
+                                    <?= $block->formatPrice($productOutletPrice) ?>
+                                </div>
+                                <?php if ($isSuperAdmin): ?>
+                                    <?= $block->renderPendingRequests($product->getId(), ['outlet_price', 'outlet_from', 'outlet_to']) ?>
+                                <?php endif; ?>
+                                <div class="date-range">
+                                        <span class="date-text"><?= $block->escapeHtml(__('From:')) ?>
+                                            <span data-field="outlet_from" data-format="date" class="date-value">
+                                                <?= $productOutletFrom ? $block->formatOrderDate($productOutletFrom) : '' ?>
+                                            </span>
+                                        </span>
+                                    <span class="date-text"><?= $block->escapeHtml(__('To:')) ?>
+                                            <span data-field="outlet_to" data-format="date" class="date-value">
+                                                <?= $productOutletTo ? $block->formatOrderDate($productOutletTo) : '' ?>
+                                            </span>
+                                        </span>
+                                </div>
+                            </div>
+                            <div class="edit-input">
+                                <div class="child-field" data-subfield="outlet_price"
+                                     data-original-value="<?= number_format((float)$product->getOutletPrice(), 2, '.', '') ?>"
+                                     data-edited-value="<?= $productOutletPrice !== null ? number_format((float)$productOutletPrice, 2, '.', '') : '' ?>">
+                                    <input type="text" class="price-input"
+                                           value="<?= $productOutletPrice !== null ? number_format((float)$productOutletPrice, 2, '.', '') : '' ?>"
+                                           placeholder="<?= $block->escapeHtmlAttr(__('Price')) ?>">
+                                </div>
+                                <div class="date-fields">
+                                    <div class="child-field" data-subfield="outlet_from"
+                                         data-original-value="<?= $block->getOutletFromDate($product) ? date('Y-m-d', strtotime($block->getOutletFromDate($product))) : '' ?>"
+                                         data-edited-value="<?= $productOutletFrom ? date('Y-m-d', strtotime($productOutletFrom)) : '' ?>">
+                                        <input type="date"
+                                               value="<?= $productOutletFrom ? date('Y-m-d', strtotime($productOutletFrom)) : '' ?>"
+                                               placeholder="<?= $block->escapeHtmlAttr(__('From')) ?>">
+                                    </div>
+                                    <div class="child-field" data-subfield="outlet_to"
+                                         data-original-value="<?= $block->getOutletToDate($product) ? date('Y-m-d', strtotime($block->getOutletToDate($product))) : '' ?>"
+                                         data-edited-value="<?= $productOutletTo ? date('Y-m-d', strtotime($productOutletTo)) : '' ?>">
+                                        <input type="date"
+                                               value="<?= $productOutletTo ? date('Y-m-d', strtotime($productOutletTo)) : '' ?>"
+                                               placeholder="<?= $block->escapeHtmlAttr(__('To')) ?>">
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="<?= in_array('cost', $cellEnableEditor) ? 'editor' : '' ?><?= in_array('cost', $cellEdited) ? ' cell-edited' : '' ?>"
+                            data-field="cost"
+                            data-original-value="<?= number_format((float)$product->getCost(), 2, '.', '') ?>"
+                            data-edited-value="<?= $productCost !== null ? number_format((float)$productCost, 2, '.', '') : '' ?>">
+                            <div class="display-value">
+                                    <span class="value"
+                                          data-field="cost"><?= $block->formatPrice($productCost) ?></span>
+                                <?php if ($isSuperAdmin): ?>
+                                    <?= $block->renderPendingRequests($product->getId(), ['cost']) ?>
+                                <?php endif; ?>
+                            </div>
+                            <div class="edit-input">
+                                <input type="text" class="price-input"
+                                       value="<?= $productCost !== null ? number_format((float)$productCost, 2, '.', '') : '' ?>"
+                                       placeholder="<?= $block->escapeHtmlAttr(__('Cost')) ?>">
+                            </div>
+                        </td>
+                        <td class="<?= in_array('logistic_cost', $cellEnableEditor) ? 'editor' : '' ?><?= in_array('logistic_cost', $cellEdited) ? ' cell-edited' : '' ?>"
+                            data-field="logistic_cost"
+                            data-original-value="<?= number_format((float)$product->getLogisticCost(), 2, '.', '') ?>"
+                            data-edited-value="<?= $productLogisticCost !== null ? number_format((float)$productLogisticCost, 2, '.', '') : '' ?>">
+                            <div class="display-value">
+                                    <span class="value"
+                                          data-field="logistic_cost"><?= $block->formatPrice($productLogisticCost) ?></span>
+                                <?php if ($isSuperAdmin): ?>
+                                    <?= $block->renderPendingRequests($product->getId(), ['logistic_cost']) ?>
+                                <?php endif; ?>
+                            </div>
+                            <div class="edit-input">
+                                <input type="text" class="price-input"
+                                       value="<?= $productLogisticCost !== null ? number_format((float)$productLogisticCost, 2, '.', '') : '' ?>"
+                                       placeholder="<?= $block->escapeHtmlAttr(__('Logistic Cost')) ?>">
+                            </div>
+                        </td>
+                    <?php endif; ?>
+                    <td class="<?= in_array('weight', $cellEnableEditor) ? 'editor' : '' ?><?= in_array('weight', $cellEdited) ? ' cell-edited' : '' ?>"
+                        data-field="weight"
+                        data-original-value="<?= $product->getWeight() ?>"
+                        data-edited-value="<?= $productWeight ?>">
+                        <div class="display-value flex-row">
+                            <span class="value" data-field="weight"><?= $block->formatNumber($productWeight) ?></span>
+                            <span><?= __('kg') ?></span>
+                            <?php if ($isSuperAdmin): ?>
+                                <?= $block->renderPendingRequests($product->getId(), ['weight']) ?>
+                            <?php endif; ?>
+                        </div>
+                        <div class="edit-input">
+                            <input type="text" class="weight-input" value="<?= $block->formatNumber($productWeight) ?>"
+                                   placeholder="<?= $block->escapeHtmlAttr(__('Weight')) ?>">
+                        </div>
+                    </td>
+
+                    <?php if (!$block->isLogistic()): ?>
+                        <td class="<?= in_array('qty_adjustment', $cellEnableEditor) ? 'editor' : '' ?> <?= in_array('qty', $cellEdited) || in_array('qty_adjustment', $cellEdited) ? ' cell-edited' : '' ?>"
+                            data-field="qty_adjustment"
+                            data-original-value="<?= $product->getQtyAdjustment() ?>" data-edited-value="<?= $productQtyAdjustment ?>">
+                            <div class="display-value">
+                                <div>
+                                    <span><?= $product->getQty() ?></span>
+                                    <span class="value <?= ($productQtyAdjustment > 0 ? 'success' : 'error') ?>" data-field="qty_adjustment">
+                                         <?= $productQtyAdjustment ? '(' . ($productQtyAdjustment > 0 ? '+' : '') . $productQtyAdjustment .')': ''?>
+                                    </span>
+                                </div>
+                                <?php if ($isSuperAdmin): ?>
+                                    <?= $block->renderPendingRequests($product->getId(), ['qty_adjustment']) ?>
+                                <?php endif; ?>
+                            </div>
+                            <div class="edit-input">
+                                <label for="qty-adjustment"><?= __('Qty') ?> (+/-)</label>
+                                <input name="qty-adjustment" type="text" class="quantity-input" value="<?= $productQtyAdjustment != 0 ? $productQtyAdjustment : '' ?>"
+                                       placeholder="<?= $block->escapeHtmlAttr(__('Quantity')) ?>">
+                            </div>
+                        </td>
+                        <td data-field="inv_shop_kg">
+                            <span><?= $block->formatNumber($productWeight * $productQty) ?> kg</span>
+                        </td>
+                    <?php endif; ?>
+                    <td class="<?= in_array('inv_logi_qty', $cellEnableEditor) ? 'editor' : '' ?><?= in_array('inv_logi_qty', $cellEdited) ? ' cell-edited' : '' ?>"
+                        data-field="inv_logi_qty"
+                        data-original-value="<?= $product->getInvLogiQty() ?>" data-edited-value="<?= $productInvLogiQty ?>">
+                        <div class="display-value">
+                            <span class="value" data-field="qty"><?= $productInvLogiQty ?></span>
+                            <?php if ($isSuperAdmin): ?>
+                                <?= $block->renderPendingRequests($product->getId(), ['inv_logi_qty']) ?>
+                            <?php endif; ?>
+                        </div>
+                        <div class="edit-input">
+                            <input type="text" class="quantity-input" value="<?= $productInvLogiQty ?>"
+                                   placeholder="<?= $block->escapeHtmlAttr(__('')) ?>">
+                        </div>
+                    </td>
+                    <td data-field="inv_logi_kg">
+                        <span><?= $block->formatNumber($block->getInventoryLogiKg($product)) ?> kg</span>
+                    </td>
+
+                    <td class="<?= in_array('inventory_logi', $cellEnableEditor) ? 'editor' : '' ?> composite"
+                        data-field="inventory_logi">
+                        <?php
+                        $inventoryLogiCollection = $block->getInventoryLogiCollection($product);
+                        $hasInventoryLogi = $inventoryLogiCollection->getSize() > 0;
+                        ?>
+                        <div class="display-value">
+                            <?php if ($hasInventoryLogi): ?>
+                                <ul class="inventory-logi-list">
+                                    <?php foreach ($inventoryLogiCollection as $inventoryLogi): ?>
+                                        <li class="card logi" data-inventory-id="<?= $inventoryLogi->getId() ?>">
+                                            <div class="card-info">
+                                                <p><b><?= $inventoryLogi->getQty() ?></b></p>
+
+                                                <div class="mhd">
+                                                    <p><?= __('MHD') ?></p>
+                                                    <?= $inventoryLogi->getData('mhd') ? $block->formatOrderDate($inventoryLogi->getData('mhd')) : '...'?>
+                                                </div>
+                                            </div>
+                                        </li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            <?php endif; ?>
+                        </div>
+                        <div class="edit-input">
+                            <div class="inventory-logi-editor">
+                                <ul class="inventory-logi-list editable">
+                                    <?php if ($inventoryLogiCollection->getSize()): ?>
+                                        <?php foreach ($inventoryLogiCollection as $inventoryLogi): ?>
+                                            <li class="card logi editable" data-inventory-id="<?= $inventoryLogi->getId() ?>">
+                                                <div class="child-field" data-subfield="inventory_logi_qty_<?= $inventoryLogi->getId() ?>"
+                                                     data-original-value="<?= $block->formatNumber($inventoryLogi->getQty()) ?>"
+                                                     data-edited-value="<?= $block->formatNumber($inventoryLogi->getQty()) ?>">
+                                                    <input type="number" class="inventory-logi-qty" value="<?= $block->formatNumber($inventoryLogi->getQty()) ?>" placeholder="Qty">
+                                                </div>
+                                                <div class="child-field" data-subfield="inventory_logi_mhd_<?= $inventoryLogi->getId() ?>"
+                                                     data-original-value="<?= $inventoryLogi->getData('mhd') ?  date('Y-m-d', strtotime($inventoryLogi->getData('mhd'))) : '' ?>"
+                                                     data-edited-value="<?= $inventoryLogi->getData('mhd') ? date('Y-m-d', strtotime($inventoryLogi->getData('mhd'))) : '' ?>">
+                                                    <input type="date" class="inventory-logi-mhd" value="<?= $inventoryLogi->getData('mhd') ? date('Y-m-d', strtotime($inventoryLogi->getData('mhd'))) : '' ?>" placeholder="MHD">
+                                                </div>
+                                                <button type="button" class="btn-remove-inventory-logi">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 432 432">
+                                                        <path fill="currentColor" d="M213.5 3q88.5 0 151 62.5T427 216t-62.5 150.5t-151 62.5t-151-62.5T0 216T62.5 65.5T213.5 3zM320 293l-77-77l77-77l-30-30l-77 77l-76-77l-30 30l76 77l-76 77l30 30l76-77l77 77z"/>
+                                                    </svg>
+                                                </button>
+                                            </li>
+                                        <?php endforeach; ?>
+                                    <?php endif; ?>
+                                </ul>
+                                <button type="button" class="btn btn-primary btn-add-inventory-logi">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24">
+                                        <path fill="currentColor" d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10s10-4.477 10-10S17.523 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/>
+                                    </svg>
+                                    <span><?= __('Add inventory') ?></span>
+                                </button>
+                            </div>
+                        </div>
+                    </td>
+                    <?php if ($block->isLogistic()): ?>
+                        <td class="<?= in_array('order_in_progress', $cellEnableEditor) ? 'editor' : '' ?>"
+                            data-field="order_in_progress">
+                            <?php
+                            $orderInProgressCollection = $block->getOrderInProgressCollection($product);
+                            ?>
+
+                            <?php if ($orderInProgressCollection->getSize()): ?>
+                                <ul class="order-list">
+                                    <?php foreach ($orderInProgressCollection as $orderInProgress): ?>
+                                        <li class="card" data-order-id="<?= $orderInProgress->getId() ?>">
+                                            <div class="card-info">
+                                                <p><b><?= $block->formatNumber($orderInProgress->getQty()) ?></b></p>
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                                     viewBox="0 0 32 32">
+                                                    <path fill="#188f00"
+                                                          d="M16 3C8.8 3 3 8.8 3 16s5.8 13 13 13s13-5.8 13-13c0-1.4-.188-2.794-.688-4.094L26.688 13.5c.2.8.313 1.6.313 2.5c0 6.1-4.9 11-11 11S5 22.1 5 16S9.9 5 16 5c3 0 5.694 1.194 7.594 3.094L25 6.688C22.7 4.388 19.5 3 16 3zm11.28 4.28L16 18.563l-4.28-4.28l-1.44 1.437l5 5l.72.686l.72-.687l12-12l-1.44-1.44z"/>
+                                                </svg>
+                                                <div class="date">
+                                                    <p><?= __('Order On:') ?></p>
+                                                    <p>
+                                                        <?= $block->formatOrderDate($orderInProgress->getData('date')) ?>
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            <?php endif; ?>
+                        </td>
+                        <td class="<?= in_array('order_delivered', $cellEnableEditor) ? 'editor' : '' ?>"
+                            data-field="order_delivered">
+                            <?php
+                            $orderDeliveredCollection = $block->getOrderDeliveredCollection($product);
+                            ?>
+
+                            <?php if ($orderDeliveredCollection->getSize()): ?>
+                                <ul class="order-list">
+                                    <?php foreach ($orderDeliveredCollection as $orderDelivered): ?>
+                                        <li class="card delivered" data-order-id="<?= $orderDelivered->getId() ?>">
+                                            <div class="card-info">
+                                                <p><b><?= $block->formatNumber($orderDelivered->getQty()) ?></b></p>
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                                     viewBox="0 0 24 24">
+                                                    <path fill="none" stroke="currentColor" stroke-width="2"
+                                                          d="M8 3L3 8l5 5m4 7h3a6 6 0 1 0 0-12H4"/>
+                                                </svg>
+
+                                                <div class="date">
+                                                    <p><?= __('Order On:') ?></p>
+                                                    <p>
+                                                        <?= $block->formatOrderDate($orderDelivered->getData('date')) ?>
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            <?php endif; ?>
+                        </td>
+                    <?php else: ?>
+                        <td data-field="reserved">
+                            <?= $block->formatNumber(($productQty ?: 0) - ($productInvLogiQty ?: 0)) ?>
+                        </td>
+                    <?php endif; ?>
+
+                    <?php if (!$block->isLogistic()): ?>
+                        <td>
+                            <div class="action-buttons">
+                                <a class="btn btn-primary btn-sm edit-row"
+                                   href="<?= $block->getUrl('dashboard/product/edit', ['id' => $product->getId()]) ?>"
+                                   title="<?= $block->escapeHtmlAttr(__('Edit')) ?>">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                                         viewBox="0 0 16 16">
+                                        <g fill="currentColor" fill-rule="evenodd">
+                                            <path
+                                                d="m15.682 2.91l-1.535-1.514c-.41-.408-1.218-.577-1.607-.189L6.485 7.234s-1.321 3.913-1.446 4.242c-.099.262.231.59.46.475c.374-.186 4.105-1.631 4.105-1.631l6.071-6.057c.39-.388.418-.946.007-1.353zM9.021 9.854l-2.567.974l-.461-.425l1.225-2.965l.741.546h1.058l.004 1.87z"/>
+                                            <path
+                                                d="M12.042 10.345v3.697H.958V3l8.183-.083l.812-.859H0V15h13l-.057-5.422l-.901.767z"/>
+                                        </g>
+                                    </svg>
+                                </a>
+                                <a class="btn btn-danger btn-sm delete-row" data-row-id="<?= $product->getId() ?>"
+                                   title="<?= $block->escapeHtmlAttr(__('Delete')) ?>">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                                         viewBox="0 0 26 26">
+                                        <g fill="none">
+                                            <defs>
+                                                <mask id="pepiconsPopTrashCircleFilled0">
+                                                    <path fill="#fff" d="M0 0h26v26H0z"/>
+                                                    <g fill="#000">
+                                                        <path
+                                                            d="M14.937 7.5h-3.874A2.003 2.003 0 0 1 13 5a2.003 2.003 0 0 1 1.937 2.5Z"/>
+                                                        <path d="M7.5 8.5a1 1 0 0 1 0-2h11a1 1 0 1 1 0 2h-11Z"/>
+                                                        <path fill-rule="evenodd"
+                                                              d="M17.5 21.5a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1h-9a1 1 0 0 0-1 1v10.5a1 1 0 0 0 1 1h9Zm-2-10a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0v-7ZM13 11a.5.5 0 0 0-.5.5v7a.5.5 0 0 0 1 0v-7a.5.5 0 0 0-.5-.5Zm-3.5.5a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0v-7Z"
+                                                              clip-rule="evenodd"/>
+                                                    </g>
+                                                </mask>
+                                            </defs>
+                                            <circle cx="13" cy="13" r="13" fill="currentColor"
+                                                    mask="url(#pepiconsPopTrashCircleFilled0)"/>
+                                        </g>
+                                    </svg>
+                                </a>
+                            </div>
+                        </td>
+                    <?php endif; ?>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-wrapper">
+        <?= $block->getChildHtml('pager') ?>
+    </div>
+
+    <!-- Edit Actions Bar -->
+    <div class="edit-actions" id="editActions">
+        <div class="edit-actions-content">
+            <button class="btn btn-save" id="actionSaveBtn"><?= $block->escapeHtml(__('Save')) ?></button>
+            <button class="btn btn-cancel" id="actionCancelBtn"><?= $block->escapeHtml(__('Cancel')) ?></button>
+        </div>
+    </div>
+</div>
+
+<script>
+    <?php
+    $uploadConfig = $block->getUploadConfig();
+    $maxFileSizeMB = $uploadConfig['max_file_size'] / (1024 * 1024);
+    $allowedTypes = $block->getAllowedFileTypes();
+    ?>
+
+    /**
+     * CENTRALIZED PRODUCT CONFIGURATION
+     * All configuration in one place for better maintainability
+     */
+    window.productConfig = {
+        // Data configuration
+        cellEnableEditMode: <?php echo json_encode(value: $block->getCellEnableEditMode()); ?>,
+        cellEnableEditor: <?php echo json_encode(value:$cellEnableEditor); ?>,
+        cellMarkEdited: <?php echo json_encode(value: $block->getCellMarkEdited()); ?>,
+        dateFormat: 'd.m.Y',
+        productHasEdited: <?php echo json_encode($productHasEdited); ?>,
+
+        // URL configuration
+        urls: {
+            save: "<?= $block->escapeUrl($block->getUrl('dashboard/product/update')) ?>",
+            update: "<?= $block->escapeUrl($block->getUrl('dashboard/product/update')) ?>",
+            delete: "<?= $block->escapeUrl($block->getUrl('dashboard/product/delete')) ?>",
+            sync: "<?= $block->escapeUrl($block->getUrl('dashboard/product/sync')) ?>",
+            approveAll: "<?= $block->escapeUrl($block->getUrl('dashboard/product/approveall')) ?>",
+            cancelAll: "<?= $block->escapeUrl($block->getUrl('dashboard/product/cancelall')) ?>",
+            updateOrderStatus: "<?= $block->escapeUrl($block->getUrl('dashboard/order/updatestatus')) ?>"
+        },
+
+        // Media configuration
+        media: {
+            url: '<?= $block->escapeJs($block->getMediaUrl()) ?>',
+            placeholderImageUrl: "<?= $block->escapeUrl($block->getPlaceholderImageUrl()) ?>"
+        },
+
+        // Image upload configuration
+        imageUpload: {
+            maxFileSize: <?= $uploadConfig['max_file_size'] ?>,
+            allowedTypes: <?= json_encode($allowedTypes) ?>,
+            uploadUrl: '<?= $block->escapeUrl($block->getUrl('dashboard/upload/tempImage')) ?>',
+            fallbackUrl: '/dashboard/upload/tempImage',
+            errorMessages: {
+                fileTooLarge: '<?= $block->escapeJs(__('File size must be less than %1MB', $maxFileSizeMB)) ?>',
+                invalidType: '<?= $block->escapeJs(__('Only image files are allowed (%1)', implode(', ', array_map('strtoupper', $uploadConfig['allowed_extensions'])))) ?>',
+                uploadFailed: '<?= $block->escapeJs(__('Upload failed. Please try again.')) ?>',
+                networkError: '<?= $block->escapeJs(__('Network error. Please check your connection.')) ?>'
+            },
+            successMessages: {
+                uploadSuccess: '<?= $block->escapeJs(__('Image uploaded successfully')) ?>'
+            }
+        },
+
+        // UI selectors
+        selectors: {
+            dashboardContainer: ".content",
+            productTable: "#grid",
+            editableRow: "tr[data-id]",
+            saveAllBtn: "#saveAll",
+            cancelAllBtn: "#cancelAll",
+            syncBtn: "#syncProducts",
+            dirtyCountBadge: "#dirtyCount",
+            editActions: "#editActions"
+        },
+
+        // User information
+        user: {
+            role: "<?= $block->escapeHtml($block->getUserRole()) ?>",
+            id: <?= (int)$block->getCurrentUserId() ?>
+        },
+    };
+
+    // Legacy support for existing code
+    window.mediaUrl = window.productConfig.media.url;
+    window.dateFormat = window.productConfig.dateFormat;
+</script>
+
+<script>
+    require(['jquery'], function ($) {
+        var $filterForm = $('#productFilterForm');
+        var $filterContainer = $('#productFilterContainer');
+        var $filterToggle = $('.filter-toggle');
+        var $externalFields = $('[form="productFilterForm"][name]');
+        var $sortableHeaders = $('#grid thead th.is-sortable');
+        var isSuperAdmin = <?= $isSuperAdmin ? 'true' : 'false' ?>;
+
+        $filterForm.on('submit', function () {
+            var $fields = $filterForm.find('input[name], select[name], textarea[name]').add($externalFields);
+
+            $fields.each(function () {
+                var $field = $(this);
+
+                if ($field.is('[type="hidden"]')) {
+                    return;
+                }
+
+                var value = $field.val();
+                if (value === '' || value === null) {
+                    $field.attr('data-original-name', $field.attr('name'));
+                    $field.removeAttr('name');
+                }
+            });
+
+            setTimeout(function () {
+                $fields.filter('[data-original-name]').each(function () {
+                    var $field = $(this);
+                    $field.attr('name', $field.attr('data-original-name'));
+                    $field.removeAttr('data-original-name');
+                });
+            });
+        });
+
+        function hasValue($field) {
+            var value = $field.val();
+            return value !== undefined && value !== null && String(value).trim() !== '';
+        }
+
+        var hasActiveFilters = $filterContainer
+            .find('input[name^="filter_"], select[name^="filter_"]')
+            .filter(function () {
+                return hasValue($(this));
+            }).length > 0 || $externalFields.filter('[name="filter_search"]').filter(function () {
+            return hasValue($(this));
+        }).length > 0;
+
+        if (hasActiveFilters) {
+            $filterContainer.show().addClass('is-open');
+            $filterToggle.attr('aria-expanded', 'true');
+        }
+
+        $filterToggle.on('click', function () {
+            if (!$filterContainer.length) {
+                return;
+            }
+
+            if ($filterContainer.hasClass('is-open')) {
+                $filterContainer.stop(true, true).slideUp(200, function () {
+                    $filterContainer.removeClass('is-open');
+                });
+                $filterToggle.attr('aria-expanded', 'false');
+            } else {
+                $filterContainer.addClass('is-open').stop(true, true).slideDown(200);
+                $filterToggle.attr('aria-expanded', 'true');
+            }
+        });
+
+        $sortableHeaders.on('click', function (event) {
+            var $target = $(event.target);
+
+            if ($target.closest('a').length) {
+                return;
+            }
+
+            var $link = $(this).find('a').first();
+            if ($link.length) {
+                window.location.href = $link.attr('href');
+            }
+        });
+
+        if (isSuperAdmin) {
+            require(['Ecentura_FutterDashboard/js/components/notification'], function (Notification) {
+                var notification = new Notification();
+                var approveFieldUrl = '<?= $block->escapeUrl($block->getUrl('dashboard/request/approveField')) ?>';
+                var rejectFieldUrl = '<?= $block->escapeUrl($block->getUrl('dashboard/request/rejectField')) ?>';
+                var formKey = window.FORM_KEY || $('input[name="form_key"]').first().val() || '';
+                var $doc = $(document);
+                var lastActiveIndicator = null;
+
+                function positionPendingPopover($indicator) {
+                    if (!$indicator || !$indicator.length) {
+                        return;
+                    }
+
+                    var $popover = $indicator.find('.pending-request-popover');
+                    if (!$popover.length) {
+                        return;
+                    }
+
+                    var popoverEl = $popover[0];
+                    var $container = $indicator.closest('.table-wrap');
+                    var boundaryRect;
+
+                    if ($container.length) {
+                        boundaryRect = $container[0].getBoundingClientRect();
+                    } else {
+                        boundaryRect = {
+                            top: 0,
+                            left: 0,
+                            right: Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0),
+                            bottom: Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0)
+                        };
+                    }
+
+                    var horizontalPadding = 16;
+                    var verticalPadding = 16;
+
+                    $popover.removeClass('pending-request-popover--align-left pending-request-popover--align-top');
+                    popoverEl.style.transform = '';
+
+                    $popover.addClass('is-measuring');
+                    var popoverRect = popoverEl.getBoundingClientRect();
+                    $popover.removeClass('is-measuring');
+
+                    var indicatorRect = $indicator[0].getBoundingClientRect();
+
+                    var spaceRight = boundaryRect.right - indicatorRect.right;
+                    var spaceLeft = indicatorRect.left - boundaryRect.left;
+                    var spaceBelow = boundaryRect.bottom - indicatorRect.bottom;
+                    var spaceAbove = indicatorRect.top - boundaryRect.top;
+
+                    if (spaceRight < popoverRect.width + horizontalPadding && spaceLeft > spaceRight) {
+                        $popover.addClass('pending-request-popover--align-left');
+                        $popover.addClass('is-measuring');
+                        popoverRect = popoverEl.getBoundingClientRect();
+                        $popover.removeClass('is-measuring');
+                    }
+
+                    if (spaceBelow < popoverRect.height + verticalPadding && spaceAbove > spaceBelow) {
+                        $popover.addClass('pending-request-popover--align-top');
+                        $popover.addClass('is-measuring');
+                        popoverRect = popoverEl.getBoundingClientRect();
+                        $popover.removeClass('is-measuring');
+                    }
+
+                    var overflowRight = Math.max(0, popoverRect.right - (boundaryRect.right - horizontalPadding));
+                    var overflowLeft = Math.max(0, (boundaryRect.left + horizontalPadding) - popoverRect.left);
+                    var overflowBottom = Math.max(0, popoverRect.bottom - (boundaryRect.bottom - verticalPadding));
+                    var overflowTop = Math.max(0, (boundaryRect.top + verticalPadding) - popoverRect.top);
+
+                    var shiftX = 0;
+                    var shiftY = 0;
+
+                    if (overflowRight > 0) {
+                        shiftX -= overflowRight;
+                    }
+
+                    if (overflowLeft > 0) {
+                        shiftX += overflowLeft;
+                    }
+
+                    if (overflowBottom > 0) {
+                        shiftY -= overflowBottom;
+                    }
+
+                    if (overflowTop > 0) {
+                        shiftY += overflowTop;
+                    }
+
+                    if (shiftX !== 0 || shiftY !== 0) {
+                        popoverEl.style.transform = 'translate(' + shiftX + 'px, ' + shiftY + 'px)';
+                    }
+                }
+
+                function closeIndicator($indicator) {
+                    if (!$indicator || !$indicator.length) {
+                        return;
+                    }
+
+                    $indicator.removeClass('is-open');
+                    $indicator.find('.pending-request-indicator__icon').attr('aria-expanded', 'false');
+                    $indicator.find('.pending-request-popover')
+                        .removeClass('pending-request-popover--align-left pending-request-popover--align-top')
+                        .each(function () {
+                            this.style.transform = '';
+                        });
+
+                    if (lastActiveIndicator && lastActiveIndicator[0] === $indicator[0]) {
+                        lastActiveIndicator = null;
+                    }
+                }
+
+                function closeAllIndicators() {
+                    $('.pending-request-indicator.is-open').each(function () {
+                        closeIndicator($(this));
+                    });
+                }
+
+                function openIndicator($indicator) {
+                    if (!$indicator || !$indicator.length) {
+                        return;
+                    }
+
+                    var wasOpen = $indicator.hasClass('is-open');
+                    closeAllIndicators();
+
+                    if (!wasOpen) {
+                        $indicator.addClass('is-open');
+                        $indicator.find('.pending-request-indicator__icon').attr('aria-expanded', 'true');
+                        lastActiveIndicator = $indicator;
+                        positionPendingPopover($indicator);
+                    }
+                }
+
+                function updateIndicatorState($popover) {
+                    if (!$popover.length) {
+                        return;
+                    }
+
+                    if ($popover.find('.pending-request-row').length === 0) {
+                        var $indicator = $popover.closest('.pending-request-indicator');
+                        closeIndicator($indicator);
+                        $indicator.remove();
+                    }
+                }
+
+                function removeRequestRow($row) {
+                    var $popover = $row.closest('.pending-request-popover');
+                    var $indicator = $row.closest('.pending-request-indicator');
+                    $row.remove();
+                    updateIndicatorState($popover);
+
+                    if ($indicator.length && $.contains(document, $indicator[0]) && $indicator.hasClass('is-open')) {
+                        positionPendingPopover($indicator);
+                    }
+                }
+
+                function normalizeDateValue(value) {
+                    if (!value && value !== 0) {
+                        return '';
+                    }
+
+                    var stringValue = String(value).trim();
+
+                    if (!stringValue.length) {
+                        return '';
+                    }
+
+                    if (/^\d{4}-\d{2}-\d{2}$/.test(stringValue)) {
+                        return stringValue;
+                    }
+
+                    if (/^\d{4}-\d{2}-\d{2}\s/.test(stringValue)) {
+                        return stringValue.split(' ')[0];
+                    }
+
+                    if (/^\d{2}\.\d{2}\.\d{4}$/.test(stringValue)) {
+                        var partsDot = stringValue.split('.');
+                        return partsDot[2] + '-' + partsDot[1] + '-' + partsDot[0];
+                    }
+
+                    if (/^\d{2}-\d{2}-\d{4}$/.test(stringValue)) {
+                        var partsDash = stringValue.split('-');
+                        return partsDash[2] + '-' + partsDash[1] + '-' + partsDash[0];
+                    }
+
+                    return stringValue;
+                }
+
+                function parseNumericValue(value) {
+                    if (value === undefined || value === null) {
+                        return null;
+                    }
+
+                    var stringValue = String(value).trim();
+
+                    if (!stringValue.length) {
+                        return null;
+                    }
+
+                    var sanitized = stringValue
+                        .replace(/\s+/g, '')
+                        .replace(/[^0-9,\.\-]/g, '');
+
+                    if (!sanitized.length) {
+                        return null;
+                    }
+
+                    var lastComma = sanitized.lastIndexOf(',');
+                    var lastDot = sanitized.lastIndexOf('.');
+
+                    if (lastComma > -1 && lastDot > -1) {
+                        if (lastComma > lastDot) {
+                            sanitized = sanitized.replace(/\./g, '').replace(',', '.');
+                        } else {
+                            sanitized = sanitized.replace(/,/g, '');
+                        }
+                    } else if (lastComma > -1) {
+                        sanitized = sanitized.replace(',', '.');
+                    }
+
+                    var number = parseFloat(sanitized);
+                    return isNaN(number) ? null : number;
+                }
+
+                function formatNumberValue(value, decimals) {
+                    var number = typeof value === 'number' ? value : parseNumericValue(value);
+
+                    if (number === null || isNaN(number)) {
+                        return '';
+                    }
+
+                    var digits = typeof decimals === 'number' ? decimals : 4;
+                    var fixed = number.toFixed(digits);
+
+                    return fixed
+                        .replace(/(\.\d*?[1-9])0+$/, '$1')
+                        .replace(/\.0+$/, '')
+                        .replace(/\.$/, '');
+                }
+
+                function updateReservedInventory($productRow) {
+                    if (!$productRow || !$productRow.length) {
+                        return;
+                    }
+
+                    var qtyAttr = $productRow.attr('data-qty');
+                    var invLogiAttr = $productRow.attr('data-inv-logi-qty');
+                    var qty = qtyAttr ? parseFloat(String(qtyAttr).replace(',', '.')) || 0 : 0;
+                    var invLogiQty = invLogiAttr ? parseFloat(String(invLogiAttr).replace(',', '.')) || 0 : 0;
+                    var reserved = qty - invLogiQty;
+
+                    $productRow.attr('data-reserved', reserved);
+
+                    var $reservedCell = $productRow.find('td[data-field="reserved"]').first();
+                    if ($reservedCell.length) {
+                        var formatted = reserved.toLocaleString(undefined, {
+                            minimumFractionDigits: reserved % 1 === 0 ? 0 : 2,
+                            maximumFractionDigits: 2
+                        });
+                        $reservedCell.text(formatted);
+                    }
+                }
+
+                function updateEditField($productRow, fieldName, storedValue, inputValue) {
+                    if (!$productRow || !$productRow.length) {
+                        return;
+                    }
+
+                    var effectiveInputValue = inputValue !== undefined ? inputValue : storedValue;
+                    var $fieldWrapper = $productRow.find('.edit-input .child-field[data-subfield="' + fieldName + '"]');
+
+                    if ($fieldWrapper.length) {
+                        $fieldWrapper.attr('data-edited-value', storedValue);
+                        var $wrapperInput = $fieldWrapper.find('input, select, textarea');
+                        if ($wrapperInput.length) {
+                            $wrapperInput.val(effectiveInputValue);
+                        }
+                        return;
+                    }
+
+                    var $cell = $productRow.find('td[data-field="' + fieldName + '"]').first();
+                    if ($cell.length) {
+                        if (storedValue !== undefined) {
+                            $cell.attr('data-edited-value', storedValue);
+                        }
+
+                        var $input = $cell.find('.edit-input input, .edit-input select, .edit-input textarea');
+                        if ($input.length) {
+                            $input.val(effectiveInputValue);
+                        }
+                    }
+                }
+
+                function applyApprovedFieldValue(productId, field, rawValue, displayValue, extraData) {
+                    if (!productId) {
+                        return;
+                    }
+
+                    var $productRow = $('tr[data-id="' + productId + '"]');
+                    if (!$productRow.length) {
+                        return;
+                    }
+
+                    var normalizedDisplay = displayValue !== undefined && displayValue !== null ? String(displayValue).trim() : '';
+                    var normalizedRaw = rawValue !== undefined && rawValue !== null ? String(rawValue).trim() : '';
+
+                    var fallbackNumericSource = normalizedRaw !== '' ? normalizedRaw : normalizedDisplay;
+
+                    function updateRowDataAttribute(fieldName, value) {
+                        if (value === undefined || value === null) {
+                            return;
+                        }
+
+                        var attrName = fieldName.replace(/_/g, '-');
+                        $productRow.attr('data-' + attrName, value);
+                    }
+
+                    function updateMainCell(fieldName, textValue, storedValue) {
+                        var $cell = $productRow.find('td[data-field="' + fieldName + '"]').first();
+                        if (!$cell.length) {
+                            return;
+                        }
+
+                        var $valueElement = $cell.find('[data-field="' + fieldName + '"]').not($cell).first();
+                        if (!$valueElement.length) {
+                            $valueElement = $cell.find('.display-value .value').first();
+                        }
+
+                        if ($valueElement.length) {
+                            $valueElement.text(textValue);
+                        } else {
+                            $cell.find('.display-value').text(textValue);
+                        }
+
+                        if (storedValue !== undefined && storedValue !== null && storedValue !== '') {
+                            $cell.attr('data-edited-value', storedValue);
+                        }
+                    }
+
+                    function updateCompositeDate(fieldName, textValue) {
+                        var $valueElement = $productRow.find('.display-value [data-field="' + fieldName + '"]').first();
+                        if ($valueElement.length) {
+                            $valueElement.text(textValue);
+                        }
+                    }
+
+                    switch (field) {
+                        case 'image':
+                            var $imageCell = $productRow.find('td[data-field="image"]').first();
+                            if ($imageCell.length) {
+                                // If rawValue is null (delete image request), set image to null
+                                // Otherwise use the imageUrl from extraData if available
+                                if (normalizedRaw === '' || normalizedRaw === null || normalizedRaw === 'null') {
+                                    // Delete image - set to placeholder
+                                    var placeholderUrl = window.productConfig.media.placeholderImageUrl;
+                                    $imageCell.find('img.main-image').attr('src', placeholderUrl);
+                                    $imageCell.attr('data-edited-value', null);
+                                } else if (extraData && extraData.imageUrl) {
+                                    $imageCell.find('img.main-image').attr('src', extraData.imageUrl);
+                                    $imageCell.attr('data-edited-value', normalizedRaw);
+                                } else {
+                                    $imageCell.attr('data-edited-value', normalizedRaw);
+                                }
+                            }
+                            break;
+                        case 'status':
+                            updateMainCell('status', normalizedDisplay, normalizedRaw);
+                            updateRowDataAttribute(field, normalizedRaw);
+                            updateEditField($productRow, field, normalizedRaw, normalizedRaw);
+
+                            var $statusTag = $productRow.find('td[data-field="status"] .tag[data-field="status"]');
+                            if ($statusTag.length) {
+                                $statusTag.text(normalizedDisplay);
+                                var lowerDisplay = normalizedDisplay.toLowerCase();
+                                var isActive = normalizedRaw === 1 || normalizedRaw === '1' ||
+                                    lowerDisplay === 'yes' || lowerDisplay === 'ja';
+                                $statusTag.toggleClass('ok', isActive);
+                                $statusTag.toggleClass('error', !isActive);
+                            }
+                            break;
+                        case 'sale_price':
+                        case 'outlet_price':
+                        case 'price':
+                        case 'cost':
+                        case 'logistic_cost': {
+                            var numericPrice = parseNumericValue(fallbackNumericSource);
+                            var displayPrice = numericPrice !== null ? formatNumberValue(numericPrice, 4) : (normalizedDisplay || normalizedRaw);
+                            var storedPrice = numericPrice !== null ? numericPrice : fallbackNumericSource;
+
+                            updateMainCell(field, displayPrice, storedPrice);
+                            if (storedPrice !== undefined && storedPrice !== null && storedPrice !== '') {
+                                updateRowDataAttribute(field, storedPrice);
+                            }
+                            updateEditField($productRow, field, storedPrice, displayPrice);
+                            break;
+                        }
+                        case 'weight': {
+                            var numericWeight = parseNumericValue(fallbackNumericSource);
+                            var displayWeight = numericWeight !== null ? formatNumberValue(numericWeight, 4) : (normalizedDisplay || normalizedRaw);
+                            var storedWeight = numericWeight !== null ? numericWeight : fallbackNumericSource;
+
+                            updateMainCell(field, displayWeight, storedWeight);
+                            if (storedWeight !== undefined && storedWeight !== null && storedWeight !== '') {
+                                updateRowDataAttribute(field, storedWeight);
+                            }
+                            updateEditField($productRow, field, storedWeight, displayWeight);
+                            break;
+                        }
+                        case 'qty':
+                        case 'inv_logi_qty': {
+                            var numericQty = parseNumericValue(fallbackNumericSource);
+                            var displayQty = numericQty !== null ? formatNumberValue(numericQty, 0) : (normalizedDisplay || normalizedRaw);
+                            var storedQty = numericQty !== null ? numericQty : fallbackNumericSource;
+
+                            updateMainCell(field, displayQty, storedQty);
+                            if (storedQty !== undefined && storedQty !== null && storedQty !== '') {
+                                updateRowDataAttribute(field, storedQty);
+                            }
+                            updateEditField($productRow, field, storedQty, displayQty);
+                            updateReservedInventory($productRow);
+                            break;
+                        }
+                        case 'sale_from':
+                        case 'sale_to':
+                        case 'outlet_from':
+                        case 'outlet_to':
+                            var normalizedDate = normalizeDateValue(normalizedRaw || normalizedDisplay);
+                            updateCompositeDate(field, normalizedDisplay);
+                            updateRowDataAttribute(field, normalizedDate);
+                            updateEditField($productRow, field, normalizedDate, normalizedDate);
+                            break;
+                        default:
+                            updateMainCell(field, normalizedDisplay, normalizedRaw);
+                            updateRowDataAttribute(field, normalizedRaw);
+                            updateEditField($productRow, field, normalizedRaw, normalizedDisplay);
+                    }
+                }
+
+                function performFieldAction($row, action) {
+                    var requestId = parseInt($row.data('requestId'), 10);
+                    var field = $row.data('field');
+                    var $indicator = $row.closest('.pending-request-indicator');
+                    var productId = parseInt($indicator.data('productId'), 10) || 0;
+                    var rawValue = $row.data('rawValue');
+                    var displayValue = $row.data('displayValue');
+                    var imageUrl = $row.data('imageUrl');
+
+                    if (!requestId || !field) {
+                        return $.Deferred().reject().promise();
+                    }
+
+                    var url = action === 'approve' ? approveFieldUrl : rejectFieldUrl;
+
+                    // Disable button to prevent multiple clicks
+                    var $button = $row.find('.pending-request-btn[data-action="' + action + '"]');
+                    if ($button.length) {
+                        $button.prop('disabled', true).addClass('is-loading');
+                    }
+
+                    return $.ajax({
+                        url: url,
+                        type: 'POST',
+                        dataType: 'json',
+                        showLoader: false,
+                        data: {
+                            request_id: requestId,
+                            field: field,
+                            form_key: formKey
+                        }
+                    }).done(function (response) {
+                        if (response && response.success) {
+                            if (action === 'approve') {
+                                applyApprovedFieldValue(productId, field, rawValue, displayValue, {
+                                    imageUrl: imageUrl
+                                });
+                            }
+
+                            removeRequestRow($row);
+                            notification.success('Field ' + action + 'd successfully.');
+                        } else {
+                            notification.error(response && response.message || 'Failed to ' + action + ' field.');
+                            console.error('Failed to ' + action + ' request', requestId, field, response && response.message);
+                            // Re-enable button on error
+                            if ($button.length) {
+                                $button.prop('disabled', false).removeClass('is-loading');
+                            }
+                        }
+                    }).fail(function (jqXHR) {
+                        notification.error('Server error while trying to ' + action + ' field.');
+                        console.error('Server error while trying to ' + action + ' request', requestId, field, jqXHR);
+                        // Re-enable button on error
+                        if ($button.length) {
+                            $button.prop('disabled', false).removeClass('is-loading');
+                        }
+                    });
+                }
+
+                $doc.on('click', '.pending-request-indicator__icon', function (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    openIndicator($(this).closest('.pending-request-indicator'));
+                });
+
+                $doc.on('keydown', '.pending-request-indicator__icon', function (event) {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        $(this).trigger('click');
+                    }
+                });
+
+                $doc.on('click', '.pending-request-popover__close', function (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    closeIndicator($(this).closest('.pending-request-indicator'));
+                });
+
+                $doc.on('click', '.pending-request-btn', function (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    var $button = $(this);
+                    if ($button.prop('disabled')) {
+                        return;
+                    }
+
+                    var action = $button.data('action');
+                    if (action !== 'approve' && action !== 'reject') {
+                        return;
+                    }
+
+                    var $row = $button.closest('.pending-request-row');
+                    lastActiveIndicator = $row.closest('.pending-request-indicator');
+
+                    $button.prop('disabled', true).addClass('is-loading');
+
+                    performFieldAction($row, action)
+                        .always(function () {
+                            if ($row.closest('body').length) {
+                                $button.prop('disabled', false).removeClass('is-loading');
+                            }
+                        });
+                });
+
+                $doc.on('click', '.pending-request-popover__reject-all', function (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    var $button = $(this);
+                    if ($button.prop('disabled')) {
+                        return;
+                    }
+
+                    var $popover = $button.closest('.pending-request-popover');
+                    var $rows = $popover.find('.pending-request-row');
+
+                    if (!$rows.length) {
+                        return;
+                    }
+
+                    lastActiveIndicator = $popover.closest('.pending-request-indicator');
+
+                    $button.prop('disabled', true).addClass('is-loading');
+
+                    // Collect all fields to reject in one request
+                    var rejectData = [];
+                    $rows.each(function () {
+                        var $row = $(this);
+                        var requestId = parseInt($row.data('requestId'), 10);
+                        var field = $row.data('field');
+                        var rawValue = $row.data('rawValue');
+                        var displayValue = $row.data('displayValue');
+                        var imageUrl = $row.data('imageUrl');
+
+                        if (requestId && field) {
+                            rejectData.push({
+                                request_id: requestId,
+                                field: field,
+                                raw_value: rawValue,
+                                display_value: displayValue,
+                                image_url: imageUrl
+                            });
+                        }
+                    });
+
+                    if (rejectData.length === 0) {
+                        $button.prop('disabled', false).removeClass('is-loading');
+                        return;
+                    }
+
+                    // Send single AJAX request with all fields
+                    $.ajax({
+                        url: rejectFieldUrl,
+                        type: 'POST',
+                        dataType: 'json',
+                        showLoader: false,
+                        data: {
+                            batch_reject: JSON.stringify(rejectData),
+                            form_key: formKey
+                        }
+                    }).done(function (response) {
+                        if (response && response.success) {
+                            // Process each rejected field
+                            rejectData.forEach(function (item) {
+                                var $row = $rows.filter('[data-request-id="' + item.request_id + '"][data-field="' + item.field + '"]');
+                                if ($row.length) {
+                                    removeRequestRow($row);
+                                }
+                            });
+
+                            notification.success('All fields rejected successfully.');
+                        } else {
+                            notification.error(response && response.message || 'Failed to reject fields.');
+                        }
+                    }).fail(function (jqXHR) {
+                        notification.error('Server error while rejecting fields.');
+                        console.error('Batch reject error:', jqXHR);
+                    }).always(function () {
+                        if ($button.closest('body').length) {
+                            $button.prop('disabled', false).removeClass('is-loading');
+                        }
+                    });
+                });
+
+                $doc.on('click', function (event) {
+                    if (!$(event.target).closest('.pending-request-indicator').length) {
+                        closeAllIndicators();
+                    }
+                });
+
+                $doc.on('keydown', function (event) {
+                    if (event.key === 'Escape' && lastActiveIndicator && lastActiveIndicator.length) {
+                        closeIndicator(lastActiveIndicator);
+                    }
+                });
+
+                $(window).on('resize', function () {
+                    if (lastActiveIndicator && lastActiveIndicator.length && $.contains(document, lastActiveIndicator[0])) {
+                        positionPendingPopover(lastActiveIndicator);
+                    } else {
+                        lastActiveIndicator = null;
+                    }
+                });
+            });
+        }
+    });
+</script>
+
+<script>
+    require([
+        'Ecentura_FutterDashboard/js/product/product-manager',
+        'Ecentura_FutterDashboard/js/product/selection',
+        'jquery',
+        'Ecentura_FutterDashboard/js/components/notification',
+        'Magento_Ui/js/modal/confirm'
+    ], function (ProductManager, ProductSelection, $, Notification, confirm) {
+        ProductManager.init(window.productConfig);
+        ProductSelection.init();
+
+        var notification = new Notification();
+        var $filterForm = $('#productFilterForm');
+        var formKey = window.FORM_KEY || $('input[name="form_key"]').first().val() || '';
+
+        function getSelectionPayload() {
+            try {
+                var state = JSON.parse(localStorage.getItem('productSelection') || '{}');
+                state = state && typeof state === 'object' ? state : {};
+                var payload = { form_key: formKey };
+                if (state.selectAllAcross) {
+                    payload.select_all = 1;
+                    if (Array.isArray(state.excluded) && state.excluded.length) {
+                        payload.excluded_ids = state.excluded.join(',');
+                    }
+                    // include filters
+                    if ($filterForm.length) {
+                        var pairs = $filterForm.serializeArray();
+                        pairs.forEach(function(p){ payload[p.name] = p.value; });
+                    }
+                } else {
+                    var selected = Array.isArray(state.selected) ? state.selected : [];
+                    payload.items = JSON.stringify(selected);
+                }
+                return payload;
+            } catch (e) {
+                return { form_key: formKey, items: JSON.stringify([]) };
+            }
+        }
+
+        $('#syncProducts').off('click').on('click', function(){
+            var payload = getSelectionPayload();
+            if (!payload.select_all && (!payload.items || payload.items === '[]')) {
+                notification.error('Please select at least one product.');
+                return;
+            }
+
+            // Calculate number of selected products
+            var selectedCount = 0;
+            if (payload.select_all) {
+                // If select all, we need to get the total count from server or estimate
+                selectedCount = 'all';
+            } else {
+                try {
+                    var selectedItems = JSON.parse(payload.items);
+                    selectedCount = selectedItems.length;
+                } catch (e) {
+                    selectedCount = 'unknown';
+                }
+            }
+
+            var confirmMessage = 'Are you sure you want to sync ' + selectedCount + ' selected product(s)? This action will update the inventory quantities.';
+
+            // Show confirmation dialog before sync
+            confirm({
+                title: 'Confirm Sync',
+                content: confirmMessage,
+                actions: {
+                    confirm: function(){
+                        var $btn = $('#syncProducts');
+                        $btn.prop('disabled', true).addClass('is-loading');
+                        $.ajax({
+                            url: window.productConfig.urls.sync,
+                            type: 'POST',
+                            dataType: 'json',
+                            data: payload
+                        }).done(function(res){
+                            if (res && res.success) {
+                                notification.success(res.message || 'Synced successfully');
+                            } else {
+                                notification.error((res && res.message) || 'Sync failed');
+                            }
+                        }).fail(function(){
+                            notification.error('Server error during sync');
+                        }).always(function(){
+                            $btn.prop('disabled', false).removeClass('is-loading');
+                        });
+                    },
+                    cancel: function(){
+                        // Do nothing on cancel
+                    }
+                }
+            });
+        });
+    });
+</script>

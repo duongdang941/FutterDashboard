@@ -1,0 +1,90 @@
+/* ===== MAIN CSS FILE ===== */
+
+/* FontAwesome */
+@import 'components/_icons.less';
+
+/* Config */
+@import './config/_variables.less';
+@import './config/_reset.less';
+@import './config/_base.less';
+
+/* Components */
+@import './components/_sidebar.less';
+@import './components/_header.less';
+@import './components/_buttons.less';
+@import './components/_table.less';
+@import './components/_pagination.less';
+@import './components/_modal-confirm.less';
+@import './components/_modal.less';
+@import './components/_loading.less';
+@import './components/_notice.less';
+
+// @import './components/_forms.less';
+
+/* Utilities */
+@import './utilities/_helpers.less';
+
+/* Pages */
+@import './pages/supplier/supplier.less';
+
+/* Notification Detail Images */
+.product-images-section {
+    .images-container {
+        .change-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            padding: 10px 0;
+            border-bottom: 1px solid #e9ecef;
+
+            &:last-child {
+                border-bottom: none;
+            }
+
+            .change-label {
+                min-width: 120px;
+                font-weight: 500;
+                color: #495057;
+                margin-right: 15px;
+            }
+
+            .change-value {
+                flex: 1;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+
+                .product-image {
+                    width: 100px;
+                    height: auto;
+                    border: 2px solid #28a745;
+                    border-radius: 6px;
+                    object-fit: cover;
+                    background: #fff;
+                    padding: 3px;
+                    aspect-ratio: 1;
+                }
+            }
+
+            .change-old {
+                margin-left: 15px;
+                color: #6c757d;
+                font-style: italic;
+                display: flex;
+                align-items: center;
+                gap: 5px;
+
+                .product-image {
+                    width: 100px;
+                    height: auto;
+                    border: 2px solid #dc3545;
+                    border-radius: 4px;
+                    object-fit: cover;
+                    background: #fff;
+                    padding: 2px;
+                    aspect-ratio: 1;
+                }
+            }
+        }
+    }
+}

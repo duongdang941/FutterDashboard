@@ -1,0 +1,53 @@
+<?php
+/**
+ * @var \Ecentura\FutterDashboard\Block\Notification\NotificationList $block
+ */
+
+$query = $block->getData('query') ?: 'all';
+$page = $block->getData('page');
+$pageSize = $block->getData('pageSize');
+
+// Get notifications based on query parameter
+if ($query === 'unread') {
+    $notifications = $block->getNotificationsUnread($page, $pageSize);
+} else {
+    $notifications = $block->getAllRequests($page, $pageSize);
+}
+
+?>
+
+<?php if ($notifications->getSize()): ?>
+    <?php foreach ($notifications as $notification): ?>
+        <article class="notification <?= !$notification->getIsViewed() ? 'unread' : '' ?>"
+                 role="listitem"
+                 tabindex="0"
+                 data-id="<?= (int)$notification->getId() ?>">
+            <div class="avatar-wrapper">
+                <img src="<?= $block->getViewFileUrl('Ecentura_FutterDashboard::image/customer.png') ?>"
+                     alt="User avatar" class="avatar" loading="lazy" />
+            </div>
+            <div class="notification-content">
+                <h3 class="notification-title"
+                    title="<?= $block->getCustomerName($notification->getRequestedBy()) ?> has submitted a leave request for product <?= $block->escapeHtml($notification->getName()) ?>.">
+                    <?= $notification->getId() . ' ' . $block->escapeHtml($block->getCustomerName($notification->getRequestedBy())) ?> has submitted a leave request for
+                    product <?= $block->escapeHtml($notification->getName()) ?>
+                </h3>
+                <p class="notification-meta">
+                    <?= $block->escapeHtml($block->formatDisplayDate($notification->getCreatedAt())) ?> |
+                    <span class="status-badge status-<?= strtolower($notification->getUpdateStatus()) ?>">
+                                <?= strtoupper($notification->getUpdateStatus()) ?>
+                            </span>
+                </p>
+            </div>
+            <?php if (!$notification->getIsViewed()): ?>
+                <span class="unread-dot"></span>
+            <?php endif; ?>
+        </article>
+    <?php endforeach; ?>
+<?php else: ?>
+    <div class="no-notifications">
+        <p>No notifications available</p>
+    </div>
+<?php endif; ?>
+
+

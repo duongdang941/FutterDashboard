@@ -1,0 +1,161 @@
+body.futter-dashboard {
+
+    // Pagination Wrapper
+    .pagination-wrapper {
+        margin: 20px 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        // Pager Container
+        .pager {
+            margin-top: 30px;
+        }
+
+        // Pages Container
+        .pages {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            // Pages Label
+            &-label {
+                font-weight: 600;
+                color: #374151;
+                font-size: 14px;
+                position: static;
+                width: auto;
+                height: auto;
+                margin: 0 15px 0 0;
+                overflow: visible;
+                clip: auto;
+                white-space: normal;
+            }
+
+            // Pages Items List
+            &-items {
+                display: flex;
+                list-style: none;
+                margin: 0;
+                padding: 0;
+                gap: 5px;
+                align-items: center;
+
+                // Individual Page Item
+                .item {
+                    margin: 0;
+                    background-color: var(--button-secondary-color);
+                    border: 1px solid var(--button-secondary-border-color);
+                    border-radius: var(--button-secondary-border-radius);
+                    text-decoration: none;
+                    font-weight: 600;
+                    cursor: pointer;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+
+                    .page {
+                        font-size: 14px !important;
+                        color: var(--button-secondary-text-color);
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                        min-width: 10px;
+                        text-decoration: none;
+                        font-weight: 500;
+                        transition: all 0.2s ease;
+                        padding: 0px;
+                        margin: 0px;
+                        min-width: 40px;
+                        height: 40px;
+                        padding: 8px;
+                    }
+
+                    // Current Page
+                    &.current {
+                        background-color: var(--button-primary-collor);
+
+                        .page {
+                            color: var(--button-primary-text-color);
+                        }
+                    }
+
+                    &:hover:not(:disabled) {
+                        background-color: var(--button-secondary-hover-color);
+                        color: var(--button-secondary-hover-text-color);
+
+                        .page {
+                            color: var(--button-secondary-hover-text-color);
+                        }
+
+                    }
+                }
+            }
+
+            // Next/Previous Buttons
+            &-item-next,
+            &-item-previous {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                min-width: 10px;
+                text-decoration: none;
+                font-weight: 500;
+                font-size: 14px;
+                transition: all 0.2s ease;
+                margin: 0 5px;
+                box-shadow: none;
+                background-color: var(--button-secondary-color);
+                color: var(--button-secondary-text-color);
+                border: 1px solid var(--button-secondary-border-color);
+                border-radius: var(--button-secondary-border-radius);
+
+                .action {
+
+                    &.next,
+                    &.previous {
+                        border: none;
+                        margin: 0px;
+                        min-width: 40px;
+                        height: 40px;
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                        
+                        &:before {
+                            max-width: 100%;
+                        }
+                    }
+                }
+
+                &:hover:not(:disabled) {
+                    background-color: var(--button-secondary-hover-color);
+                    color: var(--button-secondary-hover-text-color);
+
+                    .action {
+
+                        &.next,
+                        &.previous {
+                            &:before {
+                                color: var(--button-secondary-hover-text-color);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Hide Labels for Screen Readers
+        .label {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: 0px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+    }
+}

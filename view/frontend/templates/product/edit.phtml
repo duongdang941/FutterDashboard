@@ -1,0 +1,344 @@
+<?php
+/**
+ * @var \Ecentura\FutterDashboard\Block\Product\Edit $block
+ */
+$product = $block->getCurrentProduct();
+if (!$product) {
+    return;
+}
+$formData = $block->getFormData();
+$fieldConfig = $block->getFieldConfig();
+?>
+
+<div class="product-create-container">
+    <div class="page-header">
+        <h1 class="page-title"><?= __('Edit Product') ?></h1>
+        <div class="page-actions">
+            <a href="<?= $block->getProductListUrl() ?>" class="btn btn-secondary">
+                <?= __('Back to Products') ?>
+            </a>
+        </div>
+    </div>
+
+
+    <form id="product-create-form" class="product-form" action="<?= $block->getFormAction() ?>" method="post"
+        enctype="multipart/form-data">
+        <?= $block->getBlockHtml('formkey') ?>
+                        <input type="hidden" name="entity_id" value="<?= $product->getId() ?>">
+                        <input type="hidden" name="remove_image" id="remove_image" value="0">
+
+        <div class="form-sections">
+            <!-- Basic Information Section -->
+            <div class="form-section">
+                <h2 class="section-title"><?= __('Basic Information') ?></h2>
+
+                <div class="form-basic">
+                    <!-- Product Image -->
+                    <div class="form-field image">
+                        <label for="image" class="field-label">
+                            <?= $fieldConfig['image']['label'] ?>
+                        </label>
+                        <div class="image-upload-container <?= $product->getImage() ? 'active' : '' ?>">
+                            <input type="file" id="image" name="image" accept="<?= $fieldConfig['image']['accept'] ?>"
+                                class="image-input">
+                            <div class="image-preview" id="image-preview">
+                                <img id="preview-img" src="<?= $block->getProductImageUrl($product) ?>" alt="<?= $block->escapeHtmlAttr(__('Preview')) ?>">
+                                <button type="button" class="btn-remove-image" data-action="remove-image">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24">
+                                        <path fill="currentColor" d="M20 8.7H4a.75.75 0 1 1 0-1.5h16a.75.75 0 0 1 0 1.5Z"/>
+                                        <path fill="currentColor" d="M16.44 20.75H7.56A2.4 2.4 0 0 1 5 18.49V8a.75.75 0 0 1 1.5 0v10.49c0 .41.47.76 1 .76h8.88c.56 0 1-.35 1-.76V8A.75.75 0 1 1 19 8v10.49a2.4 2.4 0 0 1-2.56 2.26Zm.12-13a.74.74 0 0 1-.75-.75V5.51c0-.41-.48-.76-1-.76H9.22c-.55 0-1 .35-1 .76V7a.75.75 0 1 1-1.5 0V5.51a2.41 2.41 0 0 1 2.5-2.26h5.56a2.41 2.41 0 0 1 2.53 2.26V7a.75.75 0 0 1-.75.76Z"/>
+                                        <path fill="currentColor" d="M10.22 17a.76.76 0 0 1-.75-.75v-4.53a.75.75 0 0 1 1.5 0v4.52a.75.75 0 0 1-.75.76Zm3.56 0a.75.75 0 0 1-.75-.75v-4.53a.75.75 0 0 1 1.5 0v4.52a.76.76 0 0 1-.75.76Z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="upload-placeholder" id="upload-placeholder">
+                                <i class="icon-upload"></i>
+                                <span><?= __('Click to upload image or drag and drop') ?></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <!-- Product Name -->
+                        <div class="form-field">
+                            <label for="name" class="field-label required">
+                                <?= $fieldConfig['name']['label'] ?>
+                            </label>
+                            <input type="text" id="name" name="name"
+                                value="<?= $block->escapeHtmlAttr($product->getName()) ?>"
+                                maxlength="<?= $fieldConfig['name']['maxlength'] ?>" class="form-input" required>
+                        </div>
+
+                        <!-- SKU -->
+                        <div class="form-field">
+                            <label for="sku" class="field-label required">
+                                <?= $fieldConfig['sku']['label'] ?>
+                            </label>
+                            <input type="text" id="sku" name="sku"
+                                value="<?= $block->escapeHtmlAttr($product->getSku()) ?>"
+                                maxlength="<?= $fieldConfig['sku']['maxlength'] ?>" class="form-input" required>
+                        </div>
+
+                        <!-- EAN -->
+                        <div class="form-field">
+                            <label for="ean" class="field-label">
+                                <?= $fieldConfig['ean']['label'] ?>
+                            </label>
+                            <input type="text" id="ean" name="ean"
+                                value="<?= $block->escapeHtmlAttr($product->getEan()) ?>"
+                                maxlength="<?= $fieldConfig['ean']['maxlength'] ?>" class="form-input">
+                        </div>
+
+                        <!-- Active Status -->
+                        <div class="form-field">
+                            <label for="status" class="field-label required">
+                                <?= $fieldConfig['status']['label'] ?>
+                            </label>
+                            <select id="status" name="status" class="form-select" required>
+                                <option value="1" <?= $product->getStatus() ? 'selected' : '' ?>>
+                                    <?= __('Active') ?>
+                                </option>
+                                <option value="0" <?= !$product->getStatus() ? 'selected' : '' ?>>
+                                    <?= __('Inactive') ?>
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- Price -->
+                        <div class="form-field">
+                            <label for="price" class="field-label required">
+                                <?= $fieldConfig['price']['label'] ?>
+                            </label>
+                            <input type="text" id="price" name="price"
+                                value="<?= $block->escapeHtmlAttr(number_format($product->getPrice(), 2, '.', '')) ?>" class="form-input price"
+                                inputmode="decimal" pattern="^\d+(\.\d{1,2})?$" step="0.01" required>
+                        </div>
+
+                        <!-- Weight -->
+                        <div class="form-field">
+                            <label for="weight" class="field-label">
+                                <?= $fieldConfig['weight']['label'] ?>
+                            </label>
+                            <input type="text" id="weight" name="weight"
+                                value="<?= $block->escapeHtmlAttr(number_format($product->getWeight(), 0, '.', '')) ?>"
+                                class="form-input weight" inputmode="decimal" pattern="^\d+(\.\d+)?$">
+                        </div>
+
+                        <!-- Quantity -->
+                        <div class="form-field">
+                            <label for="qty" class="field-label">
+                                <?= $fieldConfig['qty']['label'] ?>
+                            </label>
+                            <input type="number" id="qty" name="qty"
+                                value="<?= $block->escapeHtmlAttr($product->getQty()) ?>"
+                                min="<?= $fieldConfig['qty']['min'] ?>" step="<?= $fieldConfig['qty']['step'] ?>"
+                                class="form-input">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <!-- Pricing Section -->
+                <div class="form-section">
+                    <h2 class="section-title"><?= __('Pricing') ?></h2>
+                    <div class="form-grid pricing">
+
+                        <div class="sale-price">
+                            <!-- Sale Price -->
+                            <div class="form-field">
+                                <label for="sale_price" class="field-label">
+                                    <?= $fieldConfig['sale_price']['label'] ?>
+                                </label>
+                                <input type="number" id="sale_price" name="sale_price"
+                                    value="<?= $block->escapeHtmlAttr(number_format($product->getSalePrice(), 2, '.', '')) ?>"
+                                    min="<?= $fieldConfig['sale_price']['min'] ?>"
+                                    step="<?= $fieldConfig['sale_price']['step'] ?>" class="form-input">
+                            </div>
+
+                            <!-- Sale From -->
+                            <div class="form-field">
+                                <label for="sale_from" class="field-label">
+                                    <?= $fieldConfig['sale_from']['label'] ?>
+                                </label>
+                                <input type="date" id="sale_from" name="sale_from"
+                                    value="<?= $product->getSaleFrom() ? date('Y-m-d', strtotime($product->getSaleFrom())) : '' ?>"
+                                    class="form-input">
+                            </div>
+
+                            <!-- Sale To -->
+                            <div class="form-field">
+                                <label for="sale_to" class="field-label">
+                                    <?= $fieldConfig['sale_to']['label'] ?>
+                                </label>
+                                <input type="date" id="sale_to" name="sale_to"
+                                    value="<?= $product->getSaleTo() ? date('Y-m-d', strtotime($product->getSaleTo())) : '' ?>"
+                                    class="form-input">
+                            </div>
+                        </div>
+
+                        <!-- Outlet Price -->
+                        <div class="outlet-price">
+                            <div class="form-field">
+                                <label for="outlet_price" class="field-label">
+                                    <?= $fieldConfig['outlet_price']['label'] ?>
+                                </label>
+                                <input type="number" id="outlet_price" name="outlet_price"
+                                    value="<?= $block->escapeHtmlAttr(number_format($product->getOutletPrice(), 2, '.', '')) ?>"
+                                    min="<?= $fieldConfig['outlet_price']['min'] ?>"
+                                    step="<?= $fieldConfig['outlet_price']['step'] ?>" class="form-input">
+                            </div>
+
+                            <!-- Outlet From -->
+                            <div class="form-field">
+                                <label for="outlet_from" class="field-label">
+                                    <?= $fieldConfig['outlet_from']['label'] ?>
+                                </label>
+                                <input type="date" id="outlet_from" name="outlet_from"
+                                    value="<?= $product->getOutletFrom() ? date('Y-m-d', strtotime($product->getOutletFrom())) : '' ?>"
+                                    class="form-input">
+                            </div>
+
+                            <!-- Outlet To -->
+                            <div class="form-field">
+                                <label for="outlet_to" class="field-label">
+                                    <?= $fieldConfig['outlet_to']['label'] ?>
+                                </label>
+                                <input type="date" id="outlet_to" name="outlet_to"
+                                    value="<?= $product->getOutletTo() ? date('Y-m-d', strtotime($product->getOutletTo())) : '' ?>"
+                                    class="form-input">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inventory Section -->
+                <div class="form-section">
+                    <h2 class="section-title"><?= __('Inventory & Logistics') ?></h2>
+                    <div class="form-grid">
+                        <!-- Cost -->
+                        <div class="form-field">
+                            <label for="cost" class="field-label">
+                                <?= $fieldConfig['cost']['label'] ?>
+                            </label>
+                            <input type="text" id="cost" name="cost"
+                                value="<?= $block->escapeHtmlAttr(number_format($product->getCost(), 2, '.', '')) ?>"
+                                class="form-input price" inputmode="decimal" pattern="^\d+(\.\d{1,2})?$" step="0.01">
+                        </div>
+
+                        <!-- Logistic Cost -->
+                        <div class="form-field">
+                            <label for="logistic_cost" class="field-label">
+                                <?= $fieldConfig['logistic_cost']['label'] ?>
+                            </label>
+                            <input type="text" id="logistic_cost" name="logistic_cost"
+                                value="<?= $block->escapeHtmlAttr(number_format($product->getLogisticCost(), 2, '.', '')) ?>"
+                                class="form-input price" inputmode="decimal" pattern="^\d+(\.\d{1,2})?$" step="0.01">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+            <a href="<?= $block->getProductListUrl() ?>" class="btn btn-secondary">
+                <?= __('Cancel') ?>
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+                <?= $block->getSubmitButtonText() ?>
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+    require(["jquery", "Magento_Ui/js/modal/alert", "mage/translate"], function ($, alert, $t) {
+        $(document).ready(function () {
+            var imageInput = $('#image');
+            var imagePreview = $('#image-preview');
+            var previewImg = $('#preview-img');
+            var uploadPlaceholder = $('#upload-placeholder');
+            var removeImageBtn = $('.btn-remove-image');
+            var imageContainer = $('.image-upload-container');
+
+            if (!imageInput.length) return;
+
+            // Handle file selection
+            imageInput.on('change', function (e) {
+                var file = e.target.files[0];
+                if (file) {
+                    // Validate file type
+                    var allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+                    if (allowedTypes.indexOf(file.type) === -1) {
+                        alert({
+                            title: $t('Error'),
+                            content: $t('Please select a valid image file (JPEG, PNG, GIF)')
+                        });
+                        imageInput.val('');
+                        return;
+                    }
+
+                    // Validate file size (max 5MB)
+                    var maxSize = 5 * 1024 * 1024; // 5MB
+                    if (file.size > maxSize) {
+                        alert({
+                            title: $t('Error'),
+                            content: $t('File size must be less than 5MB')
+                        });
+                        imageInput.val('');
+                        return;
+                    }
+
+                           // Show preview
+                           var reader = new FileReader();
+                           reader.onload = function (e) {
+                               previewImg.attr('src', e.target.result);
+                               imageContainer.addClass('active');
+                               $('#remove_image').val('0'); // Reset remove flag when new image is selected
+                           };
+                           reader.readAsDataURL(file);
+                }
+            });
+
+            // Handle remove image
+            removeImageBtn.on('click', function () {
+                imageInput.val('');
+                previewImg.attr('src', '<?= $block->getProductImageUrl($product) ?>');
+                imageContainer.removeClass('active');
+                $('#remove_image').val('1'); // Mark image for removal
+            });
+
+            // Handle drag and drop
+            if (imageContainer.length) {
+                imageContainer.on('dragover', function (e) {
+                    e.preventDefault();
+                    $(this).addClass('drag-over');
+                });
+
+                imageContainer.on('dragleave', function (e) {
+                    e.preventDefault();
+                    $(this).removeClass('drag-over');
+                });
+
+                imageContainer.on('drop', function (e) {
+                    e.preventDefault();
+                    $(this).removeClass('drag-over');
+
+                    var files = e.originalEvent.dataTransfer.files;
+                    if (files.length > 0) {
+                        imageInput[0].files = files;
+                        imageInput.trigger('change');
+                    }
+                });
+
+                // Click to upload
+                uploadPlaceholder.on('click', function () {
+                    imageInput.click();
+                });
+            }
+        });
+    });
+</script>
+

@@ -1,0 +1,116 @@
+<?php
+/**
+ * @var \Magento\Framework\View\Element\Template $block
+ */
+
+$requests = (array)$block->getData('requests');
+$productId = (int)$block->getData('product_id');
+$fieldKeys = (array)$block->getData('field_keys');
+
+if (empty($requests)) {
+    return;
+}
+
+$fieldKeyAttr = $block->escapeHtmlAttr(implode(',', $fieldKeys));
+?>
+
+<div class="pending-request-indicator"
+     data-product-id="<?= $productId ?>"
+     data-field-keys="<?= $fieldKeyAttr ?>">
+    <span class="pending-request-indicator__icon" role="button" tabindex="0" aria-expanded="false"
+          aria-label="<?= $block->escapeHtmlAttr(__('View pending requests')) ?>">!</span>
+
+    <div class="pending-request-popover" role="dialog" aria-label="<?= $block->escapeHtml(__('Pending requests')) ?>">
+        <button type="button"
+                class="pending-request-popover__close"
+                aria-label="<?= $block->escapeHtmlAttr(__('Close pending requests')) ?>"
+                title="<?= $block->escapeHtmlAttr(__('Close')) ?>">
+            ×
+        </button>
+        <p class="pending-request-popover__title"><?= $block->escapeHtml(__('Pending requests')) ?></>
+        <div class="pending-request-popover__header">
+            <button type="button"
+                    class="pending-request-popover__reject-all"
+                    data-action="reject-all"
+                    data-product-id="<?= $productId ?>">
+                <?= $block->escapeHtml(__('Reject All')) ?>
+            </button>
+        </div>
+
+        <div class="pending-request-popover__content">
+            <div class="pending-request-columns" aria-hidden="true">
+                <span class="pending-request-columns__label pending-request-columns__label--name">
+                    <?= $block->escapeHtml(__('Name')) ?>
+                </span>
+                <span class="pending-request-columns__label pending-request-columns__label--name">
+                    <?= $block->escapeHtml(__('Role')) ?>
+                </span>
+                <span class="pending-request-columns__label pending-request-columns__label--value">
+                    <?= $block->escapeHtml(__('New Value')) ?>
+                </span>
+                <span class="pending-request-columns__label pending-request-columns__label--action">
+                    <?= $block->escapeHtml(__('Action')) ?>
+                </span>
+            </div>
+
+            <div class="pending-request-list">
+                <?php foreach ($requests as $request): ?>
+                    <?php
+                    $fieldName = (string)($request['field'] ?? '');
+                    $fieldLabel = (string)($request['field_label'] ?? '');
+                    $showFieldLabel = in_array($fieldName, ['sale_price', 'sale_from', 'sale_to', 'outlet_price', 'outlet_from', 'outlet_to'], true);
+                    ?>
+                    <div class="pending-request-row"
+                         data-request-id="<?= (int)$request['request_id'] ?>"
+                         data-field="<?= $block->escapeHtmlAttr($fieldName) ?>"
+                         data-raw-value="<?= $block->escapeHtmlAttr((string)($request['raw_value'] ?? '')) ?>"
+                         data-display-value="<?= $block->escapeHtmlAttr((string)($request['display_value'] ?? '')) ?>"
+                         data-field-label="<?= $block->escapeHtmlAttr($fieldLabel) ?>"
+                         <?php if (!empty($request['image_url'])): ?>data-image-url="<?= $block->escapeHtmlAttr($request['image_url']) ?>"<?php endif; ?>>
+                        <div class="pending-request-cell pending-request-cell--name">
+                            <?= $block->escapeHtml($request['submitter_name'] ?? __('Unknown User')) ?>
+                        </div>
+
+                        <div class="pending-request-cell pending-request-cell--role">
+                            <?= $block->escapeHtml($request['submitter_role'] ?? __('Unknown Role')) ?>
+                        </div>
+
+                        <div class="pending-request-cell pending-request-cell--value">
+                            <?php if (!empty($request['is_image']) && !empty($request['image_url'])): ?>
+                                <a href="<?= $block->escapeUrl($request['image_url']) ?>" target="_blank" rel="noopener">
+                                    <span class="pending-request-value"><?= $block->escapeHtml($request['display_value']) ?></span>
+                                    <?php if ($showFieldLabel && $fieldLabel !== ''): ?>
+                                        <span class="pending-request-value-label">(<?= $block->escapeHtml($fieldLabel) ?>)</span>
+                                    <?php endif; ?>
+                                </a>
+                            <?php else: ?>
+                                <span class="pending-request-value"><?= $block->escapeHtml($request['display_value']) ?></span>
+                                <?php if ($showFieldLabel && $fieldLabel !== ''): ?>
+                                    <span class="pending-request-value-label">(<?= $block->escapeHtml($fieldLabel) ?>)</span>
+                                <?php endif; ?>
+                            <?php endif; ?>
+                        </div>
+                        <div class="pending-request-cell pending-request-cell--actions">
+                            <div class="pending-request-actions">
+                                <button type="button"
+                                        class="pending-request-btn pending-request-approve"
+                                        data-action="approve"
+                                        aria-label="<?= $block->escapeHtmlAttr(__('Approve')) ?>"
+                                        title="<?= $block->escapeHtmlAttr(__('Approve')) ?>">
+                                    <span class="pending-request-btn__icon">✓</span>
+                                </button>
+                                <button type="button"
+                                        class="pending-request-btn pending-request-reject"
+                                        data-action="reject"
+                                        aria-label="<?= $block->escapeHtmlAttr(__('Reject')) ?>"
+                                        title="<?= $block->escapeHtmlAttr(__('Reject')) ?>">
+                                    <span class="pending-request-btn__icon">✗</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </div>
+</div>

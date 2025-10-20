@@ -1,0 +1,44 @@
+// Base Styles
+html, body {
+    height: 100%;
+}
+
+body.futter-dashboard {
+    font-family: Inter, system-ui, Arial, sans-serif;
+    margin: 0;
+    background: var(--bg-primary);
+    color: var(--text-dark);
+
+    // Dashboard Layout
+    .dashboard-container {
+        display: flex;
+        min-height: 100vh;
+    }
+
+    .page-main {
+        margin-left: 0px;
+        margin-right: 0px;
+        padding-right: 0px;
+        padding-left: 0px;
+        max-width: 100%!important;
+        width: 100%!important;
+
+        .page-header {
+            z-index:0!important;
+            position: relative!important;
+            box-shadow: none!important;
+        }
+    }
+
+    #maincontent {
+        font-size: unset!important;
+    }
+
+    .modal-popup {
+        z-index: 10000;
+    }
+
+    p, span {
+        line-height: normal;
+    }
+}

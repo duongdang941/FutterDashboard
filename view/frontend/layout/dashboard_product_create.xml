@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Ecentura. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" layout="1column" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <head>
+        <css src="Ecentura_FutterDashboard::css/pages/product/components/_create.css"/>
+    </head>
+    <update handle="dashboard_index_index"/>
+    <body>
+        <referenceBlock name="futter.dashboard.content" remove="true"/>
+        <referenceContainer name="futter.dashboard.main">
+            <block class="Ecentura\FutterDashboard\Block\Product\Create" name="futter.dashboard.product.create"
+                    template="Ecentura_FutterDashboard::product/create.phtml" cacheable="false"/>
+        </referenceContainer>
+    </body>
+</page>

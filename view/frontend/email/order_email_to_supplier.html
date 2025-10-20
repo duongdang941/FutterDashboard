@@ -1,0 +1,15 @@
+<!--@subject Order Request @-->
+<!--@vars
+{"store url=\"\"":"Store Url",
+"var logo_url":"Email Logo Image Url",
+"var logo_alt":"Email Logo Image Alt",
+"var content":"Email Content",
+"template config_path=\"design\/email\/footer_template\"":"Email Footer Template",
+"template config_path=\"design\/email\/header_template\"":"Email Header Template"}
+@-->
+
+{{template config_path="design/email/header_template"}}
+
+{{var content|raw}}
+
+{{template config_path="design/email/footer_template"}}

@@ -1,0 +1,208 @@
+.edit-selected-link.disabled {
+    pointer-events: none;
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.product-grid-dashboard {
+    margin-top: 40px;
+
+    @media (min-width: 1440px) {
+        margin-top: 80px;
+    }
+
+    >div {
+        @media (min-width: 768px) {
+            display: flex;
+            justify-content: flex-start;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 0 auto;
+
+            .product-card {
+                flex-direction: column;
+                flex: 1 1 ~"calc(33.33% - 10px)";
+                max-width: ~"calc(33.33% - 10px)";
+            }
+        }
+
+        @media (min-width: 1024px) {
+            gap: 30px;
+
+            .product-card {
+                flex: 1 1 ~"calc(25% - 22.5px)";
+                max-width: ~"calc(25% - 22.5px)";
+            }
+        }
+
+        @media (min-width: 1440px) {
+            gap: 40px;
+
+            .product-card {
+                flex: 1 1 ~"calc(25% - 30px)";
+                max-width: ~"calc(25% - 30px)";
+            }
+        }
+    }
+
+    .product-card {
+        position: relative;
+        padding: 10px;
+        text-align: center;
+        border: none;
+        flex-direction: column;
+
+        .product-checkbox {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 20px;
+            height: 20px;
+            margin: 10px;
+            accent-color: #007bff;
+            cursor: pointer;
+            border-radius: 50%;
+            border: 2px solid #ddd;
+            background-color: #fff;
+            transition: all 0.3s ease;
+        }
+
+        .product-checkbox:checked {
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+
+        .product-checkbox:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+        }
+    }
+
+    .product-image {
+        width: 100%;
+        aspect-ratio: 4 / 5;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+
+        .img,
+        .main-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    }
+
+    .product-name {
+        width: 100%;
+        font-weight: 700;
+        margin-bottom: 10px;
+        font-size: var(--font-3xl);
+        line-height: 1;
+        text-align: left;
+        overflow-wrap: anywhere;
+        white-space: normal;
+    }
+
+    .product-details {
+        text-align: left;
+        padding-top: 10px;
+        line-height: 1.6;
+        width: 100%;
+    }
+
+    .detail-line {
+        display: flex;
+        justify-content: space-between;
+        font-weight: 400;
+    }
+
+
+    .owl-theme {
+        .owl-nav .owl-next {
+            background-image: url('/static/frontend/Ecentura/konishi/de_DE/images/icon-next-black.png');
+            background-size: 20px 40px;
+            background-color: transparent;
+            box-shadow: none !important;
+            background-repeat: no-repeat;
+            background-position: center;
+            transform: translateY(-50%);
+            -webkit-transform: translateY(-50%);
+            -moz-transform: translateY(-50%);
+            -o-transform: translateY(-50%);
+            padding: 0;
+            margin: 0;
+            right: -20px;
+        }
+
+        .owl-nav .owl-prev {
+            background-image: url('/static/frontend/Ecentura/konishi/de_DE/images/icon-prev-black.png');
+            background-size: 20px 40px;
+            background-color: transparent;
+            box-shadow: none !important;
+            background-repeat: no-repeat;
+            background-position: center;
+            transform: translateY(-50%);
+            -webkit-transform: translateY(-50%);
+            -moz-transform: translateY(-50%);
+            -o-transform: translateY(-50%);
+            padding: 0;
+            margin: 0;
+            left: -20px;
+        }
+
+        .owl-nav [class*=owl-]:before {
+            display: none;
+        }
+
+        .owl-nav [class*=owl-]:after {
+            display: none;
+        }
+    }
+}
+
+.pagination-container {
+    margin-top: 20px;
+    text-align: center;
+
+    .pagination {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        margin-bottom: 10px;
+    }
+
+    .page-link {
+        display: inline-block;
+        padding: 8px 12px;
+        text-decoration: none;
+        color: #000;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-weight: 300;
+        transition: background-color 0.3s, color 0.3s;
+    }
+
+    .page-link:hover {
+        background-color: #f0f0f0;
+    }
+
+    .page-link.current {
+        background-color: #000;
+        color: #fff;
+        border-color: #000;
+    }
+
+    .page-link.prev,
+    .page-link.next {
+        font-weight: 400;
+    }
+
+    .pagination-info {
+        font-size: 14px;
+        color: #666;
+        font-weight: 300;
+    }
+}

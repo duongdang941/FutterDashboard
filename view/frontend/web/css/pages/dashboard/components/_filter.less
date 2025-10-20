@@ -1,0 +1,34 @@
+body.futter-dashboard.dashboard-index-index .dashboard-container .main-content .content .filter-container .filter-panel {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    .filter-group {
+        flex: 1 1 100%;
+
+        .range-inputs {
+            flex-direction: column;
+        }
+
+        @media (min-width: 768px) {
+            flex: 1 1 ~"calc(33.33% - 16px)";
+
+            &.filter-group--range {
+                flex: 1 1 ~"calc(66.66% - 16px)";
+            }
+
+            .range-inputs {
+                flex-direction: row;
+            }
+        }
+
+        @media (min-width: 1440px) {
+            flex: 1 1 ~"calc(16.66% - 16px)";
+
+            &.filter-group--range {
+                flex: 1 1 ~"calc(33.33% - 16px)";
+            }
+        }
+
+    }
+}

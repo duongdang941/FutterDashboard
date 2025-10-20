@@ -1,0 +1,65 @@
+<?php
+/**
+ * @var \Ecentura\FutterDashboard\Block\Supplier\SupplierList $block
+ */
+?>
+
+<!-- Content -->
+<div class="content" data-body-class="futter-dashboard">
+    <div class="content-header">
+        <h1><?= $block->escapeHtml(__('Supplier')) ?></h1>
+    </div>
+
+
+    <div class="tabs-container">
+        <!-- Fake dropdown (mobile) -->
+        <div class="tabs-select-wrapper">
+            <div class="tabs-select-display"><?= $block->escapeHtml(__('Orders')) ?></div>
+            <div class="tabs-dropdown">
+                <div class="tab-option" data-tab="orders" data-block-name="supplier.orders" data-init-module="Ecentura_FutterDashboard/js/orders"><?= $block->escapeHtml(__('Orders')) ?></div>
+                <div class="tab-option" data-tab="auto-order"><?= $block->escapeHtml(__('Manage Auto Order')) ?></div>
+                <div class="tab-option" data-tab="manage-supplier" data-block-name="manage.supplier" data-init-module="Ecentura_FutterDashboard/js/manage-supplier"><?= $block->escapeHtml(__('Manage Supplier')) ?></div>
+                <div class="tab-option" data-tab="history" data-block-name="supplier.history"><?= $block->escapeHtml(__('Order History')) ?></div>
+            </div>
+        </div>
+
+        <!-- Sidebar (desktop) -->
+        <ul class="tabs-list">
+            <li><a class="tab-link active" data-tab="orders" data-block-name="supplier.orders" data-init-module="Ecentura_FutterDashboard/js/orders"><?= $block->escapeHtml(__('Orders')) ?></a></li>
+            <li><a class="tab-link" data-tab="auto-order"><?= $block->escapeHtml(__('Manage Auto Order')) ?></a></li>
+            <li><a class="tab-link" data-tab="manage-supplier" data-block-name="manage.supplier" data-init-module="Ecentura_FutterDashboard/js/manage-supplier"><?= $block->escapeHtml(__('Manage Supplier')) ?></a></li>
+            <li><a class="tab-link" data-tab="history" data-block-name="supplier.history"><?= $block->escapeHtml(__('Order History')) ?></a></li>
+        </ul>
+
+        <!-- Content -->
+        <div class="tab-content">
+            <div id="orders" class="tab-panel" data-block-name="supplier.orders" data-init-module="Ecentura_FutterDashboard/js/orders" data-template-url="<?= $block->escapeUrl($block->getUrl('dashboard/supplier/template')) ?>">
+                <!-- Content will be loaded via AJAX -->
+            </div>
+
+            <div id="auto-order" class="tab-panel hidden">
+                <h3><?= $block->escapeHtml(__('Manage Auto Order')) ?></h3>
+                <p><?= $block->escapeHtml(__('Auto order content will be implemented.')) ?></p>
+            </div>
+
+            <div id="manage-supplier" class="tab-panel hidden" data-block-name="manage.supplier" data-init-module="Ecentura_FutterDashboard/js/manage-supplier" data-template-url="<?= $block->escapeUrl($block->getUrl('dashboard/supplier/template')) ?>">
+                <!-- Content will be loaded via AJAX -->
+            </div>
+
+            <div id="history" class="tab-panel hidden" data-block-name="supplier.history" data-template-url="<?= $block->escapeUrl($block->getUrl('dashboard/supplier/template')) ?>">
+                <!-- Content will be loaded via AJAX -->
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script type="text/x-magento-init">
+{
+    "*": {
+        "Ecentura_FutterDashboard/js/tabs": {
+            "templateUrl": "<?= $block->escapeJs($block->getUrl('dashboard/supplier/template')) ?>"
+        }
+    }
+}
+</script>

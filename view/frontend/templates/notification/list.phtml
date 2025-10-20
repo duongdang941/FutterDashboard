@@ -1,0 +1,442 @@
+<?php
+/**
+ * @var \Ecentura\FutterDashboard\Block\Notification\NotificationList $block
+ */
+
+$isSuperAdmin = $block->isSuperAdmin();
+$currentRole = $block->getCurrentCustomerRole();
+$pageSize = 10;
+$page = 1;
+$notifications = $block->getAllRequests($page, $pageSize);
+$lastPageAll = $notifications->getLastPageNumber();
+$notificationsUnread = $block->getNotificationsUnread($page, $pageSize);
+$lastPageUnread = $notificationsUnread->getLastPageNumber();
+
+?>
+
+<div class="filter-mark">
+    <div class="filter-tabs" role="tablist">
+        <button role="tab" id="all-btn" class="filter-tab active" aria-selected="true" tabindex="0"><?= $block->escapeHtml(__('All')) ?></button>
+        <button role="tab" id="unread-btn" class="filter-tab" aria-selected="false" tabindex="-1"><?= $block->escapeHtml(__('Unread')) ?> <span
+                class="unread-count">(<?= $block->getNotificationsUnread()->getSize() ?>)</span></button>
+    </div>
+    <button type="button" id="mark-all-read" class="mark-all-read" tabindex="0"><?= $block->escapeHtml(__('Mark all as read')) ?></button>
+
+    <!-- Back button (hidden by default) -->
+    <button type="button" class="back-button" id="backButton" tabindex="0">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        <?= $block->escapeHtml(__('Back to List')) ?>
+    </button>
+</div>
+
+<div class="notifications-container">
+    <!-- Notifications List -->
+    <div class="notifications-list" id="notificationsList" tabindex="0">
+        <?php
+        if ($notifications->getSize()): ?>
+            <?php foreach ($notifications as $notification): ?>
+                <article class="notification <?= !$notification->getIsViewed() ? 'unread' : '' ?>"
+                         role="listitem"
+                         tabindex="0"
+                         data-id="<?= (int)$notification->getId() ?>">
+                    <div class="avatar-wrapper">
+                        <img src="<?= $block->getViewFileUrl('Ecentura_FutterDashboard::image/customer.png') ?>"
+                             alt="<?= $block->escapeHtmlAttr(__('User avatar')) ?>" class="avatar" loading="lazy" />
+                    </div>
+                    <div class="notification-content">
+                        <h3 class="notification-title"
+                            title="<?= $block->escapeHtmlAttr(__('%1 has submitted a leave request for product %2', $block->getCustomerName($notification->getRequestedBy()), $notification->getName())) ?>">
+                            <?=$notification->getId() . ' ' . $block->escapeHtml(__('%1 has submitted a leave request for product %2', $block->getCustomerName($notification->getRequestedBy()), $notification->getName())) ?>
+                        </h3>
+                        <p class="notification-meta">
+                            <?= $block->escapeHtml($block->formatDisplayDate($notification->getCreatedAt())) ?> |
+                            <span class="status-badge status-<?= strtolower($notification->getUpdateStatus()) ?>">
+                                <?= strtoupper($notification->getUpdateStatus()) ?>
+                            </span>
+                        </p>
+                    </div>
+                    <?php if (!$notification->getIsViewed()): ?>
+                        <span class="unread-dot"></span>
+                    <?php endif; ?>
+                </article>
+
+            <?php endforeach; ?>
+        <?php else: ?>
+            <div class="no-notifications">
+                <p><?= $block->escapeHtml(__('No notifications available')) ?></p>
+            </div>
+        <?php endif; ?>
+        <div id="loading-indicator" class="loading-indicator">
+            <div class="loading-spinner"></div>
+        </div>
+    </div>
+
+    <!-- Notification Detail View -->
+    <div class="notification-detail" id="notificationDetail" style="display: none;">
+        <div class="detail-content">
+
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+require([
+    "jquery",
+    "mage/url",
+    "mage/translate",
+    "Ecentura_FutterDashboard/js/components/notification",
+    "Magento_Ui/js/modal/confirm"
+], function ($, urlBuilder, $t, Notification, confirm) {
+    "use strict";
+
+    // Initialize notification component
+    var notification = new Notification();
+
+    // ================== Helpers ==================
+    function showAlert(title, message) {
+        alert({ title: title, content: message });
+    }
+
+    function showLoading($el) {
+        $el.html("<div class='loading-state'>" + $t('Loading...') + "</div>");
+    }
+
+    function showError($el, message) {
+        $el.html("<div class='error-state'>" + $t('Error') + ": " + message + "</div>");
+    }
+
+    // ================== DOM cache ==================
+    var $notificationsList  = $("#notificationsList"),
+        $notificationDetail = $("#notificationDetail"),
+        $backButton         = $("#backButton"),
+        $filterTabs         = $(".filter-tabs"),
+        $markAllRead        = $("#mark-all-read"),
+        $unreadBtn          = $("#unread-btn"),
+        $allBtn             = $("#all-btn");
+
+    // ================== State ==================
+    var state = {
+        currentPage: 1,
+        pageSize: <?= (int)$pageSize ?>,
+        totalPagesAll: <?= (int)$lastPageAll ?>,
+        totalPagesUnread: <?= (int)$lastPageUnread ?>,
+        totalPages: <?= (int)$lastPageAll ?>,
+        currentQuery: 'all',
+        isLoading: false,
+        hasMore: true
+    };
+
+    // ================== Detail ==================
+    function bindNotificationDetailEvents() {
+        // Handle approve/reject all actions
+        $(document).off('click', '.detail-actions .action-btn').on('click', '.detail-actions .action-btn', function (e) {
+            e.preventDefault();
+
+            // Check if button is disabled
+            if ($(this).hasClass('disabled') || $(this).prop('disabled')) {
+                return false;
+            }
+
+            var $btn = $(this);
+            var requestId = $btn.data('id');
+            var action = $btn.data('action');
+            var urlMap = {
+                approveAll: urlBuilder.build('dashboard/request/approveAll'),
+                rejectAll: urlBuilder.build('dashboard/request/rejectAll')
+            };
+
+            if (urlMap[action]) {
+                // Disable button to prevent multiple clicks
+                $btn.prop('disabled', true).css('opacity', '0.5');
+
+                $.ajax({
+                    url: urlMap[action],
+                    type: 'POST',
+                    data: { request_id: requestId },
+                    success: function (res) {
+                        if (res.success) {
+                            notification.success(res.message || $t('Done'));
+
+                            // Check if request is completed based on server response
+                            if (res.is_completed) {
+                                // Disable Approve All and Reject All buttons
+                                $('.btn-approve-all, .btn-reject-all').addClass('disabled').prop('disabled', true);
+
+                                // Update all remaining field actions
+                                $('.field-actions').each(function() {
+                                    var $fieldActions = $(this);
+                                    var $changeRow = $fieldActions.closest('.change-row');
+                                    var action = $fieldActions.find('.field-btn').first().data('action');
+
+                                    $fieldActions.remove();
+                                    var statusClass = action === 'approveAll' ? 'approved' : 'rejected';
+                                    var statusText = action === 'approveAll' ? $t('Approved') : $t('Rejected');
+                                    $changeRow.find('.actions-cell').append('<span class="field-status ' + statusClass + '">' + statusText + '</span>');
+                                });
+                            }
+                        } else {
+                            notification.error(res.message || $t('Failed'));
+                            // Re-enable button on error
+                            $btn.prop('disabled', false).css('opacity', '1');
+                        }
+                    },
+                    error: function () {
+                        notification.error($t('Server error'));
+                        // Re-enable button on error
+                        $btn.prop('disabled', false).css('opacity', '1');
+                    }
+                });
+            }
+        });
+
+        // Handle field-level approve/reject
+        $(document).off('click', '.field-btn').on('click', '.field-btn', function (e) {
+            e.preventDefault();
+
+            var $btn = $(this);
+            var field = $btn.data('field');
+            var action = $btn.data('action');
+            var requestId = $('.detail-actions .action-btn').first().data('id');
+
+            if (!requestId || !field) {
+                return;
+            }
+
+            var url = action === 'approveField'
+                ? urlBuilder.build('dashboard/request/approveField')
+                : urlBuilder.build('dashboard/request/rejectField');
+
+            $btn.prop('disabled', true).css('opacity', '0.5');
+
+            $.ajax({
+                url: url,
+                type: 'POST',
+                data: {
+                    request_id: requestId,
+                    field: field
+                },
+                success: function (res) {
+                    if (res.success) {
+                        // Update the field status
+                        var $changeRow = $btn.closest('.change-row');
+                        $changeRow.find('.field-actions').remove();
+                        var statusClass = action === 'approveField' ? 'approved' : 'rejected';
+                        var statusText = action === 'approveField' ? $t('Approved') : $t('Rejected');
+                        $changeRow.find('.actions-cell').append('<span class="field-status ' + statusClass + '">' + statusText + '</span>');
+
+                        // Check if request is completed based on server response
+                        if (res.is_completed) {
+                            // Disable Approve All and Reject All buttons
+                            $('.btn-approve-all, .btn-reject-all').addClass('disabled').prop('disabled', true);
+                        }
+                    } else {
+                        notification.error(res.message || $t('Failed'));
+                        $btn.prop('disabled', false).css('opacity', '1');
+                    }
+                },
+                error: function () {
+                    notification.error($t('Server error'));
+                    $btn.prop('disabled', false).css('opacity', '1');
+                }
+            });
+        });
+    }
+
+    function showNotificationDetail(id) {
+        $notificationsList.css("transform", "translateX(-100%)");
+        $notificationDetail.show().css("transform", "translateX(100%)");
+        $backButton.addClass('active');
+        $filterTabs.hide();
+        $markAllRead.hide();
+
+        setTimeout(function () {
+            $notificationDetail.css("transform", "translateX(0)");
+        }, 50);
+
+        loadNotificationDetail(id);
+    }
+
+    function loadNotificationDetail(id) {
+        var $detail = $notificationDetail.find(".detail-content");
+        showLoading($detail);
+
+        $.post(urlBuilder.build("dashboard/notification/index"), {
+            request_id: id,
+            block_name: "notification.detail"
+        }, "json").done(function (res) {
+            if (res.success) {
+                $detail.html(res.content);
+
+                // Trigger event for notification detail initialization
+                $(document).trigger('notificationDetailLoaded', [id]);
+                console.log('Duong')
+
+                // Auto mark as viewed when detail loads successfully
+                autoMarkAsViewed(id);
+            } else {
+                showError($detail, res.message || $t("Failed to load details"));
+            }
+        }).fail(function () {
+            showError($detail, $t("Network error"));
+        });
+    }
+
+    function autoMarkAsViewed(requestId) {
+        $.ajax({
+            url: urlBuilder.build('dashboard/request/markViewed'),
+            type: 'POST',
+            data: { request_id: requestId },
+            success: function (res) {
+                console.log('Request marked as viewed');
+                // Remove unread-dot from the notification item
+                $('.notification[data-id="' + requestId + '"]').removeClass('unread').find('.unread-dot').remove();
+            },
+            error: function () {
+                console.log('Failed to mark as viewed');
+            }
+        });
+    }
+
+    function backToList() {
+        $notificationDetail.css("transform", "translateX(100%)");
+        setTimeout(function () {
+            $notificationsList.css("transform", "translateX(0)");
+            $notificationDetail.hide();
+            $backButton.removeClass('active');
+            $filterTabs.show();
+            $markAllRead.show();
+        }, 300);
+    }
+
+    // ================== List ==================
+    function reloadNotifications(query) {
+        state.currentQuery = query || 'all';
+        state.currentPage  = 1;
+        state.totalPages   = state.currentQuery === 'unread'
+            ? state.totalPagesUnread
+            : state.totalPagesAll;
+        state.hasMore = state.currentPage < state.totalPages;
+        state.isLoading = false;
+
+        $.post(urlBuilder.build("dashboard/notification/index"), {
+            block_name: "notifications.container",
+            page: state.currentPage,
+            pageSize: state.pageSize,
+            query: state.currentQuery
+        }, "json").done(function (res) {
+            if (res.success) {
+                $notificationsList.html(res.content);
+            } else {
+                showAlert($t("Error"), res.message || $t("Failed to load notifications"));
+            }
+        }).fail(function () {
+            showAlert($t("Error"), $t("Network error occurred"));
+        });
+    }
+
+    function loadMore() {
+        if (state.isLoading || !state.hasMore) return;
+        if (state.currentPage >= state.totalPages) {
+            state.hasMore = false;
+            return;
+        }
+
+        state.isLoading = true;
+        state.currentPage++;
+        $('#loading-indicator').addClass('show');
+
+        $.post(urlBuilder.build("dashboard/notification/index"), {
+            block_name: "notifications.container",
+            page: state.currentPage,
+            pageSize: state.pageSize,
+            query: state.currentQuery
+        }, "json").done(function (res) {
+            if (res.success && res.content) {
+                $notificationsList.append(res.content);
+                if (state.currentPage >= state.totalPages) {
+                    state.hasMore = false;
+                }
+            }
+        }).always(function () {
+            state.isLoading = false;
+            $('#loading-indicator').removeClass('show');
+        });
+    }
+
+    // ================== Infinite Scroll ==================
+    function initInfiniteScroll() {
+        $notificationsList.on("scroll", function () {
+            if (state.isLoading || !state.hasMore) return;
+            var scrollTop = this.scrollTop,
+                scrollHeight = this.scrollHeight,
+                clientHeight = this.clientHeight;
+
+            if (scrollTop + clientHeight >= scrollHeight * 0.8) {
+                loadMore();
+            }
+        });
+    }
+
+    // ================== Events ==================
+    $(document).on("click", ".notification", function (e) {
+        e.preventDefault();
+        showNotificationDetail($(this).data("id"));
+    });
+
+    $backButton.on("click", backToList);
+
+    $unreadBtn.on("click", function (e) {
+        e.preventDefault();
+        $(".filter-tab").removeClass("active");
+        $(this).addClass("active");
+        reloadNotifications('unread');
+    });
+
+    $allBtn.on("click", function (e) {
+        e.preventDefault();
+        $(".filter-tab").removeClass("active");
+        $(this).addClass("active");
+        reloadNotifications('all');
+    });
+
+    $markAllRead.on("click", function (e) {
+        e.preventDefault();
+
+        confirm({
+            title: $t('Confirmation'),
+            content: $t('Mark all as read?'),
+            actions: {
+                confirm: function () {
+                    var $btn = $markAllRead.prop("disabled", true).text($t("Processing..."));
+
+                    $.post(urlBuilder.build("dashboard/request/markAllRead"), {}, "json")
+                        .done(function (res) {
+                            if (res.success) {
+                                notification.success(res.message || $t("All notifications marked as read"));
+                                reloadNotifications(state.currentQuery);
+                            } else {
+                                notification.error(res.message || $t("Failed to mark read"));
+                            }
+                        })
+                        .fail(function () {
+                            notification.error($t("Network error"));
+                        })
+                        .always(function () {
+                            $btn.prop("disabled", false).text($t("Mark all as read"));
+                        });
+                },
+                cancel: function () {
+                    // Do nothing on cancel
+                }
+            }
+        });
+    });
+
+    // ================== Init ==================
+    initInfiniteScroll();
+    bindNotificationDetailEvents();
+});
+</script>
+

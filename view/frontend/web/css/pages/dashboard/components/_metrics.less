@@ -1,0 +1,38 @@
+.metrics-container {
+    display: flex;
+    gap: 20px;
+    width: 100%;
+    justify-content: center;
+    flex-direction: column;
+    line-height: normal;
+
+    .metric-box {
+        background-color: white;
+        padding: 20px 30px;
+        text-align: center;
+        border: 1px solid #e0e0e0;
+    }
+
+    .metric-label {
+        font-size: 21px;
+        font-weight: 400;
+        margin-bottom: 10px;
+        text-transform: uppercase;
+    }
+
+    .metric-value {
+        font-size: 36px;
+        font-weight: 400;
+    }
+}
+
+@media (min-width: 1024px) {
+    .metrics-container {
+        flex-direction: row;
+    }
+
+    .metrics-container>* {
+        flex: 1;
+        max-width: 33.33%;
+    }
+}

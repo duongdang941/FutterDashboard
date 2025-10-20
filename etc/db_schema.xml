@@ -1,0 +1,215 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="ec_futter_product" resource="default" engine="innodb" comment="Futter Dashboard Products Table">
+        <column xsi:type="int" name="entity_id" unsigned="true" nullable="false" identity="true" comment="Entity ID"/>
+        <column xsi:type="int" name="product_id" unsigned="true" nullable="true" comment="Magento Product ID"/>
+        <column xsi:type="varchar" name="image" nullable="true" length="255" comment="Product Image"/>
+        <column xsi:type="varchar" name="name" nullable="false" length="255" comment="Product Name"/>
+        <column xsi:type="varchar" name="sku" nullable="false" length="64" comment="Product SKU"/>
+        <column xsi:type="varchar" name="ean" nullable="true" length="64" comment="Product EAN"/>
+        <column xsi:type="boolean" name="status" nullable="false" default="true" comment="Active Status"/>
+        <column xsi:type="decimal" name="price" nullable="false" precision="12" scale="4" comment="Product Price"/>
+        <column xsi:type="decimal" name="sale_price" nullable="true" precision="12" scale="4" comment="Sale Price"/>
+        <column xsi:type="datetime" name="sale_from" nullable="true" comment="Sale From"/>
+        <column xsi:type="datetime" name="sale_to" nullable="true" comment="Sale To"/>
+        <column xsi:type="decimal" name="outlet_price" nullable="true" precision="12" scale="4" comment="Outlet Price"/>
+        <column xsi:type="datetime" name="outlet_from" nullable="true" comment="Outlet From"/>
+        <column xsi:type="datetime" name="outlet_to" nullable="true" comment="Outlet To"/>
+        <column xsi:type="decimal" name="cost" nullable="false" precision="12" scale="4" default="0.0000" comment="Product Cost"/>
+        <column xsi:type="decimal" name="logistic_cost" nullable="false" precision="12" scale="4" default="0.0000" comment="Logistic Cost"/>
+        <column xsi:type="decimal" name="weight" nullable="false" precision="12" scale="4" default="0.0000" comment="Product Weight"/>
+        <column xsi:type="int" name="qty" nullable="false" default="0" comment="Product Quantity"/>
+        <column xsi:type="int" name="qty_adjustment" nullable="false" default="0" comment="Quantity Adjustment"/>
+        <column xsi:type="int" name="inv_logi_qty" nullable="false" default="0" comment="Product Inventory Quantity"/>
+        <column xsi:type="int" name="request_by" unsigned="true" nullable="true" comment="Request By User ID"/>
+        <column xsi:type="int" name="update_by" unsigned="true" nullable="true" comment="Update By User ID"/>
+        <column xsi:type="varchar" name="sync_status" nullable="false" length="32" default="pending" comment="Sync Status to Magento"/>
+        <column xsi:type="timestamp" name="last_sync_at" nullable="true" comment="Last Sync Time"/>
+        <column xsi:type="varchar" name="sync_message" nullable="true" length="255" comment="Sync Error Message"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <column xsi:type="timestamp" name="updated_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="true" comment="Updated At"/>
+
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+
+        <constraint xsi:type="unique" referenceId="EC_FUTTER_PRODUCTS_SKU">
+            <column name="sku"/>
+        </constraint>
+
+        <index referenceId="EC_FUTTER_PRODUCTS_PRODUCT_ID" indexType="btree">
+            <column name="product_id"/>
+        </index>
+    </table>
+
+    <!-- ================== Futter Product Updates Table ================== -->
+    <table name="ec_futter_product_update" resource="default" engine="innodb" comment="Futter Dashboard Product Updates Table">
+        <column xsi:type="int" name="update_id" unsigned="true" nullable="false" identity="true" comment="Update ID"/>
+        <column xsi:type="int" name="original_id" unsigned="true" nullable="true" comment="Original Product ID"/>
+        <column xsi:type="int" name="product_id" unsigned="true" nullable="true" comment="Magento Product ID"/>
+        <column xsi:type="varchar" name="image" nullable="true" length="255" comment="Product Image"/>
+        <column xsi:type="varchar" name="name" nullable="false" length="255" comment="Product Name"/>
+        <column xsi:type="varchar" name="sku" nullable="false" length="64" comment="Product SKU"/>
+        <column xsi:type="varchar" name="ean" nullable="true" length="64" comment="Product EAN"/>
+        <column xsi:type="boolean" name="status" nullable="false" default="true" comment="Active Status"/>
+        <column xsi:type="decimal" name="price" nullable="false" precision="12" scale="4" comment="Product Price"/>
+        <column xsi:type="decimal" name="sale_price" nullable="true" precision="12" scale="4" comment="Sale Price"/>
+        <column xsi:type="datetime" name="sale_from" nullable="true" comment="Sale From"/>
+        <column xsi:type="datetime" name="sale_to" nullable="true" comment="Sale To"/>
+        <column xsi:type="decimal" name="outlet_price" nullable="true" precision="12" scale="4" comment="Outlet Price"/>
+        <column xsi:type="datetime" name="outlet_from" nullable="true" comment="Outlet From"/>
+        <column xsi:type="datetime" name="outlet_to" nullable="true" comment="Outlet To"/>
+        <column xsi:type="decimal" name="cost" nullable="false" precision="12" scale="4" default="0.0000" comment="Product Cost"/>
+        <column xsi:type="decimal" name="logistic_cost" nullable="false" precision="12" scale="4" default="0.0000" comment="Logistic Cost"/>
+        <column xsi:type="decimal" name="weight" nullable="false" precision="12" scale="4" default="0.0000" comment="Product Weight"/>
+        <column xsi:type="int" name="qty" nullable="false" default="1" comment="Product Quantity"/>
+        <column xsi:type="int" name="qty_adjustment" nullable="false" default="0" comment="Quantity Adjustment"/>
+        <column xsi:type="int" name="inv_logi_qty" nullable="false" default="0" comment="Product Inventory Quantity"/>
+
+        <!-- Workflow fields -->
+        <column xsi:type="varchar" name="update_status" nullable="false" length="32" default="pending" comment="Update Status"/>
+        <column xsi:type="int" name="requested_by" unsigned="true" nullable="false" comment="Requested By User ID"/>
+        <column xsi:type="int" name="reviewed_by" unsigned="true" nullable="true" comment="Reviewed By User ID"/>
+        <column xsi:type="timestamp" name="reviewed_at" nullable="true" comment="Reviewed At"/>
+
+        <!-- Notification fields -->
+        <column xsi:type="boolean" name="is_viewed" nullable="false" default="false" comment="Is Viewed by Admin"/>
+        <column xsi:type="timestamp" name="viewed_at" nullable="true" comment="Viewed At"/>
+        <column xsi:type="int" name="viewed_by" unsigned="true" nullable="true" comment="Viewed By Admin ID"/>
+        <column xsi:type="text" name="admin_comment" nullable="true" comment="Admin Comment"/>
+        <column xsi:type="varchar" name="priority" nullable="false" length="16" default="medium" comment="Request Priority"/>
+
+        <!-- Field approval tracking -->
+        <column xsi:type="text" name="edited_fields" nullable="true" comment="JSON array chứa các fields đã được edit"/>
+        <column xsi:type="text" name="approved_fields" nullable="true" comment="JSON array chứa các fields đã được approve"/>
+        <column xsi:type="text" name="rejected_fields" nullable="true" comment="JSON array chứa các fields đã được reject"/>
+
+        <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <column xsi:type="timestamp" name="updated_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="true" comment="Updated At"/>
+
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="update_id"/>
+        </constraint>
+
+        <constraint xsi:type="foreign" referenceId="EC_FUTTER_UPDATE_ORIGINAL_ID_FK" table="ec_futter_product_update" column="original_id" referenceTable="ec_futter_product" referenceColumn="entity_id" onDelete="CASCADE"/>
+    </table>
+
+    <!-- ================== Futter Logistic Table ================== -->
+    <table name="ec_logistic" resource="default" engine="innodb" comment="Futter Dashboard Logistic Table">
+        <column xsi:type="int" name="entity_id" unsigned="true" nullable="false" identity="true" comment="Entity ID"/>
+        <column xsi:type="int" name="product_id" unsigned="true" nullable="false" comment="Product ID"/>
+        <column xsi:type="datetime" name="mhd_date" nullable="true" comment="mhd date"/>
+        <column xsi:type="int" name="qty" nullable="false" default="1" comment="Product Quantity"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <column xsi:type="timestamp" name="updated_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="true" comment="Updated At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+
+        <constraint xsi:type="foreign" referenceId="EC_LOGISTIC_PRODUCT_ID_FK" table="ec_logistic" column="product_id" referenceTable="ec_futter_product" referenceColumn="product_id" onDelete="CASCADE"/>
+    </table>
+
+    <!-- ================== Supplier Table ================== -->
+    <table name="ec_supplier" resource="default" engine="innodb" comment="Futter Dashboard Supplier Table">
+        <column xsi:type="int" name="entity_id" unsigned="true" nullable="false" identity="true" comment="Entity ID"/>
+
+        <!-- Mapping với Futter product -->
+        <column xsi:type="int" name="product_id" unsigned="true" nullable="true" comment="Futter Product ID"/>
+
+        <!-- Main fields -->
+        <column xsi:type="varchar" name="email" nullable="false" length="255" comment="Supplier Email"/>
+        <column xsi:type="varchar" name="name" nullable="true" length="255" comment="Supplier Name"/>
+        <column xsi:type="text" name="notice" nullable="true" comment="Notice"/>
+        <column xsi:type="varchar" name="sku" nullable="true" length="64" comment="SKU"/>
+
+        <!-- User tracking -->
+        <column xsi:type="int" name="created_by" unsigned="true" nullable="false" comment="Created By User ID"/>
+        <column xsi:type="int" name="reviewed_by" unsigned="true" nullable="true" comment="Reviewed By User ID"/>
+
+        <!-- Timestamps -->
+        <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <column xsi:type="timestamp" name="updated_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="true" comment="Updated At"/>
+
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+    </table>
+
+    <!-- ================== Supplier Orders Table ================== -->
+    <table name="ec_supplier_order" resource="default" engine="innodb" comment="Supplier Orders (manual request)">
+        <column xsi:type="int" name="entity_id" unsigned="true" nullable="false" identity="true" comment="Entity ID"/>
+        <column xsi:type="int" name="original_id" unsigned="true" nullable="true" comment="Original Product ID from ec_futter_product"/>
+        <column xsi:type="int" name="request_by" unsigned="true" nullable="false" comment="Request By User ID"/>
+        <column xsi:type="int" name="supplier_id" unsigned="true" nullable="false" comment="Supplier ID"/>
+        <column xsi:type="varchar" name="sku" length="64" nullable="false" comment="SKU"/>
+        <column xsi:type="int" name="qty" nullable="false" default="1" comment="Quantity"/>
+        <column xsi:type="datetime" name="wish_date" nullable="true" comment="Wish Date"/>
+        <column xsi:type="datetime" name="date" nullable="true" comment="Date Received Email"/>
+        <column xsi:type="datetime" name="delivered_date" nullable="true" comment="Delivered Date"/>
+        <column xsi:type="varchar" name="status" nullable="false" length="32" default="pending" comment="Order Status"/>
+        <column xsi:type="varchar" name="group_token" length="64" nullable="true" comment="Batch Token"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <column xsi:type="timestamp" name="updated_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="true" comment="Updated At"/>
+
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+
+        <index referenceId="EC_SUPPLIER_ORDER_REQUEST_BY" indexType="btree">
+            <column name="request_by"/>
+        </index>
+        <index referenceId="EC_SUPPLIER_ORDER_SUPPLIER_ID" indexType="btree">
+            <column name="supplier_id"/>
+        </index>
+        <index referenceId="EC_SUPPLIER_ORDER_SKU" indexType="btree">
+            <column name="sku"/>
+        </index>
+    </table>
+
+    <!-- ================== Product Drafts Table for Auto-save ================== -->
+    <table name="ec_product_drafts" resource="default" engine="innodb" comment="Product Creation Draft Data">
+        <column xsi:type="int" name="entity_id" unsigned="true" nullable="false" identity="true" comment="Draft ID"/>
+        <column xsi:type="varchar" name="session_id" nullable="false" length="255" comment="Session ID"/>
+        <column xsi:type="int" name="customer_id" unsigned="true" nullable="true" comment="Customer ID"/>
+        <column xsi:type="mediumtext" name="draft_data" nullable="false" comment="Draft Data JSON"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <column xsi:type="timestamp" name="updated_at" on_update="true" nullable="false" default="CURRENT_TIMESTAMP" comment="Updated At"/>
+        <column xsi:type="timestamp" name="expires_at" on_update="false" nullable="true" comment="Expires At"/>
+
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+
+        <index referenceId="EC_PRODUCT_DRAFTS_SESSION_ID" indexType="btree">
+            <column name="session_id"/>
+        </index>
+
+        <index referenceId="EC_PRODUCT_DRAFTS_CUSTOMER_ID" indexType="btree">
+            <column name="customer_id"/>
+        </index>
+
+        <index referenceId="EC_PRODUCT_DRAFTS_EXPIRES_AT" indexType="btree">
+            <column name="expires_at"/>
+        </index>
+    </table>
+
+    <!-- ================== Inventory Logi Table ================== -->
+    <table name="ec_inventory_logi" resource="default" engine="innodb" comment="Futter Dashboard Inventory Logi Table">
+        <column xsi:type="int" name="entity_id" unsigned="true" nullable="false" identity="true" comment="Entity ID"/>
+        <column xsi:type="int" name="original_id" unsigned="true" nullable="false" comment="Original Product ID from ec_futter_product"/>
+        <column xsi:type="int" name="qty" nullable="false" default="1" comment="Quantity"/>
+        <column xsi:type="datetime" name="mhd" nullable="true" comment="MHD Date"/>
+        <column xsi:type="int" name="request_by" unsigned="true" nullable="false" comment="Request By User ID"/>
+        <column xsi:type="int" name="update_by" unsigned="true" nullable="true" comment="Update By User ID"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <column xsi:type="timestamp" name="updated_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="true" comment="Updated At"/>
+
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+
+        <constraint xsi:type="foreign" referenceId="EC_INVENTORY_LOGI_ORIGINAL_ID_FK" table="ec_inventory_logi" column="original_id" referenceTable="ec_futter_product" referenceColumn="entity_id" onDelete="CASCADE"/>
+    </table>
+
+</schema>

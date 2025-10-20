@@ -1,0 +1,110 @@
+<?php
+/**
+ * @var \Ecentura\FutterDashboard\Block\Supplier\ManageSupplier $block
+ */
+?>
+
+<div id="manage-supplier">
+    <div class="tab-header">
+        <button type="button" class="btn btn-primary" id="openCreateSupplierModal"><?= $block->escapeHtml(__('Create')) ?></button>
+    </div>
+
+    <div class="table-wrapper" id="supplierTableWrapper" data-create-url="<?= $block->escapeUrl($block->getCreateUrl()) ?>" data-update-url="<?= $block->escapeUrl($block->getUpdateUrl()) ?>" data-delete-url="<?= $block->escapeUrl($block->getDeleteUrl()) ?>" data-template-url="<?= $block->escapeUrl($block->getTemplateUrl()) ?>">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th><?= $block->escapeHtml(__('Email')) ?></th>
+                    <th><?= $block->escapeHtml(__('Name')) ?></th>
+                    <th><?= $block->escapeHtml(__('SKU')) ?></th>
+                    <th><?= $block->escapeHtml(__('Notice')) ?></th>
+                    <th style="width:140px; text-align:right;"><?= $block->escapeHtml(__('Action')) ?></th>
+                </tr>
+            </thead>
+            <tbody>
+            <?php $suppliers = $block->getSupplierCollection(); ?>
+            <?php if ($suppliers && $suppliers->getSize()): ?>
+                <?php foreach ($suppliers as $supplier): ?>
+                    <tr>
+                        <td><?= $block->escapeHtml($supplier->getData('email')) ?></td>
+                        <td><?= $block->escapeHtml($supplier->getData('name')) ?></td>
+                        <td><?= $block->escapeHtml($supplier->getData('sku')) ?></td>
+                        <td><?= $block->escapeHtml($supplier->getData('notice')) ?></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button type="button" class="btn btn-primary btn-sm btn-edit-supplier" data-id="<?= (int)$supplier->getId() ?>" title="<?= $block->escapeHtml(__('Edit')) ?>">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16">
+                                        <g fill="currentColor" fill-rule="evenodd">
+                                            <path d="m15.682 2.91l-1.535-1.514c-.41-.408-1.218-.577-1.607-.189L6.485 7.234s-1.321 3.913-1.446 4.242c-.099.262.231.59.46.475c.374-.186 4.105-1.631 4.105-1.631l6.071-6.057c.39-.388.418-.946.007-1.353zM9.021 9.854l-2.567.974l-.461-.425l1.225-2.965l.741.546h1.058l.004 1.87z"/>
+                                            <path d="M12.042 10.345v3.697H.958V3l8.183-.083l.812-.859H0V15h13l-.057-5.422l-.901.767z"/>
+                                        </g>
+                                    </svg>
+                                </button>
+                                <button type="button" class="btn btn-danger btn-sm btn-delete-supplier" data-id="<?= (int)$supplier->getId() ?>" title="<?= $block->escapeHtml(__('Delete')) ?>">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 26 26">
+                                        <g fill="none">
+                                            <defs>
+                                                <mask id="pepiconsPopTrashCircleFilled0">
+                                                    <path fill="#fff" d="M0 0h26v26H0z"/>
+                                                    <g fill="#000">
+                                                        <path d="M14.937 7.5h-3.874A2.003 2.003 0 0 1 13 5a2.003 2.003 0 0 1 1.937 2.5Z"/>
+                                                        <path d="M7.5 8.5a1 1 0 0 1 0-2h11a1 1 0 1 1 0 2h-11Z"/>
+                                                        <path fill-rule="evenodd" d="M17.5 21.5a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1h-9a1 1 0 0 0-1 1v10.5a1 1 0 0 0 1 1h9Zm-2-10a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0v-7ZM13 11a.5.5 0 0 0-.5.5v7a.5.5 0 0 0 1 0v-7a.5.5 0 0 0-.5-.5Zm-3.5.5a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0v-7Z" clip-rule="evenodd"/>
+                                                    </g>
+                                                </mask>
+                                            </defs>
+                                            <circle cx="13" cy="13" r="13" fill="currentColor" mask="url(#pepiconsPopTrashCircleFilled0)"/>
+                                        </g>
+                                    </svg>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <tr>
+                    <td colspan="5"><?= $block->escapeHtml(__('No suppliers found.')) ?></td>
+                </tr>
+            <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="ec-modal hidden" id="createSupplierModal" role="dialog" aria-modal="true" aria-labelledby="createSupplierTitle">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 id="createSupplierTitle"><?= $block->escapeHtml(__('Create Supplier')) ?></h4>
+            </div>
+            <div class="modal-body">
+                <form id="createSupplierForm">
+                    <div class="form-group">
+                        <label for="supplierEmail" class="required"><strong><?= $block->escapeHtml(__('Email')) ?> *</strong></label>
+                        <input type="email" id="supplierEmail" name="email" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="supplierName" class="required"><strong><?= $block->escapeHtml(__('Name')) ?> *</strong></label>
+                        <input type="text" id="supplierName" name="name" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="supplierSku"><strong><?= $block->escapeHtml(__('SKU')) ?></strong></label>
+                        <input type="text" id="supplierSku" name="sku" />
+                    </div>
+                    <div class="form-group">
+                        <label for="supplierNotice"><strong><?= $block->escapeHtml(__('Notice')) ?></strong></label>
+                        <textarea id="supplierNotice" name="notice" rows="4"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn" id="cancelCreateSupplier"><?= $block->escapeHtml(__('Cancel')) ?></button>
+                <button type="button" class="btn btn-primary" id="saveCreateSupplier"><?= $block->escapeHtml(__('Save')) ?></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination - Move outside modal to main page -->
+    <div class="pagination-wrapper">
+        <?= $block->getPagerHtml() ?>
+    </div>
+
+</div>
+

@@ -1,0 +1,87 @@
+/* EC modal (scoped to avoid Magento core conflicts) */
+.ec-modal {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.35);
+    z-index: var(--z-modal);
+}
+
+.ec-modal.hidden {
+    display: none !important;
+}
+
+.ec-modal .modal-content {
+    width: 100%;
+    max-width: 520px;
+    background: var(--color-white);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    padding: 16px;
+}
+
+.ec-modal .modal-header {
+    margin-bottom: 12px;
+}
+
+.ec-modal .modal-body {
+    display: flex;
+    flex-direction: column;
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 12px;
+
+        &:last-child {
+            margin-bottom: 0;
+        }
+
+        input,
+        textarea {
+            border: 1px solid var(--border-medium);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+            background: var(--color-white);
+            color: var(--text-primary);
+        }
+    }
+}
+
+.ec-modal .modal-footer {
+    margin-top: 8px;
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+}
+
+/* Button styles for modal */
+.btn {
+    padding: 8px 16px;
+    border: 1px solid var(--border-medium);
+    border-radius: var(--radius-md);
+    background: var(--color-white);
+    color: var(--text-primary);
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: var(--transition-fast);
+
+    &:hover {
+        background: var(--bg-hover);
+    }
+
+    &.btn-primary {
+        background: var(--color-blue-500);
+        color: var(--text-white);
+        border-color: var(--color-blue-500);
+
+        &:hover {
+            background: var(--color-blue-600);
+            border-color: var(--color-blue-600);
+        }
+    }
+}
+

@@ -1,0 +1,303 @@
+<?php
+
+/**
+ * @var \Ecentura\FutterDashboard\Block\Product\BulkEdit $block
+ */
+$products = $block->getProductsCollection();
+if (!$products || $products->getSize() === 0) {
+    return;
+}
+$formData = $block->getFieldConfig();
+?>
+
+<div class="product-create-container product-bulk-edit-container">
+    <div class="page-header">
+        <h1 class="page-title"><?= __('Bulk Edit Products') ?> (<?= $products->getSize() ?> <?= __('items') ?>)</h1>
+        <div class="page-actions">
+            <a href="<?= $block->getDashboardUrl() ?>" class="btn btn-secondary">
+                <?= __('Back to Dashboard') ?>
+            </a>
+        </div>
+    </div>
+
+    <form id="product-bulk-edit-form" class="product-form" action="<?= $block->getFormAction() ?>" method="post"
+        enctype="multipart/form-data">
+        <?= $block->getBlockHtml('formkey') ?>
+        <?php foreach ($products as $product): ?>
+            <input type="hidden" name="product_ids[]" value="<?= $product->getEntityId() ?>">
+        <?php endforeach; ?>
+
+        <!-- Selected Products Preview -->
+        <div class="form-section" style="margin-bottom: 30px;">
+            <h2 class="section-title"><?= __('Selected Products') ?></h2>
+            <div class="products-preview">
+                <?php foreach ($products as $product): ?>
+                    <div class="product-preview-item">
+                        <div class="product-info">
+                            <strong><?= $block->escapeHtml($product->getName()) ?></strong>
+                            <span class="sku">(<?= $block->escapeHtml($product->getSku()) ?>)</span>
+                        </div>
+                        <div class="current-values" style="display: none;">
+                            <small>
+                                Price: <?= $block->formatPrice($product->getPrice()) ?> |
+                                Qty: <?= $block->escapeHtml($product->getQty()) ?> |
+                                Status: <?= $product->getStatus() ? __('Active') : __('Inactive') ?>
+                            </small>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+
+        <div class="form-sections">
+            <!-- Bulk Edit Fields Section -->
+            <div class="form-section">
+                <h2 class="section-title"><?= __('Basic Information') ?></h2>
+                <p class="section-description">
+                    <?= __('Leave fields empty to keep current values. Only filled fields will be updated for all selected products.') ?>
+                </p>
+
+                <div class="form-basic">
+                    <!-- <div class="form-field image">
+                        <label for="image" class="field-label">
+                            Produktbild </label>
+                        <div class="image-upload-container active">
+                            <input type="file" id="image" name="image" accept="image/*" class="image-input">
+                            <div class="image-preview" id="image-preview">
+                                <img id="preview-img" src="http://konishi245.test/media/futter/products//n/e/neue-tueten-2020-nr1-swim-2oder5kg_1_1.png" alt="Vorschau">
+                                <button type="button" class="btn-remove-image" data-action="remove-image">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24">
+                                        <path fill="currentColor" d="M20 8.7H4a.75.75 0 1 1 0-1.5h16a.75.75 0 0 1 0 1.5Z"></path>
+                                        <path fill="currentColor" d="M16.44 20.75H7.56A2.4 2.4 0 0 1 5 18.49V8a.75.75 0 0 1 1.5 0v10.49c0 .41.47.76 1 .76h8.88c.56 0 1-.35 1-.76V8A.75.75 0 1 1 19 8v10.49a2.4 2.4 0 0 1-2.56 2.26Zm.12-13a.74.74 0 0 1-.75-.75V5.51c0-.41-.48-.76-1-.76H9.22c-.55 0-1 .35-1 .76V7a.75.75 0 1 1-1.5 0V5.51a2.41 2.41 0 0 1 2.5-2.26h5.56a2.41 2.41 0 0 1 2.53 2.26V7a.75.75 0 0 1-.75.76Z"></path>
+                                        <path fill="currentColor" d="M10.22 17a.76.76 0 0 1-.75-.75v-4.53a.75.75 0 0 1 1.5 0v4.52a.75.75 0 0 1-.75.76Zm3.56 0a.75.75 0 0 1-.75-.75v-4.53a.75.75 0 0 1 1.5 0v4.52a.76.76 0 0 1-.75.76Z"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="upload-placeholder" id="upload-placeholder">
+                                <i class="icon-upload"></i>
+                                <span>Klicken Sie zum Hochladen des Bildes oder ziehen und ablegen</span>
+                            </div>
+                        </div>
+                    </div> -->
+                    <div class="form-grid">
+
+                        <!-- EAN -->
+                        <div class="form-field">
+                            <label for="ean" class="field-label">
+                                <?= $formData['ean']['label'] ?>
+                            </label>
+                            <input type="text" id="ean" name="ean"
+                                maxlength="<?= $formData['ean']['maxlength'] ?>" class="form-input">
+                        </div>
+
+                        <!-- Status -->
+                        <div class="form-field">
+                            <label for="status" class="field-label">
+                                <?= $formData['status']['label'] ?>
+                            </label>
+                            <select id="status" name="status" class="form-select">
+                                <option value=""><?= __('Keep current') ?></option>
+                                <option value="1"><?= __('Active') ?></option>
+                                <option value="0"><?= __('Inactive') ?></option>
+                            </select>
+                        </div>
+
+                        <!-- Price -->
+                        <div class="form-field">
+                            <label for="price" class="field-label">
+                                <?= $formData['price']['label'] ?>
+                            </label>
+                            <input type="text" id="price" name="price"
+                                class="form-input price" inputmode="decimal" pattern="^\d+(\.\d{1,2})?$" step="0.01">
+                        </div>
+
+                        <!-- Weight -->
+                        <div class="form-field">
+                            <label for="weight" class="field-label">
+                                <?= $formData['weight']['label'] ?>
+                            </label>
+                            <input type="text" id="weight" name="weight"
+                                class="form-input weight" inputmode="decimal" pattern="^\d+(\.\d+)?$">
+                        </div>
+
+                        <!-- Quantity -->
+                        <div class="form-field">
+                            <label for="qty" class="field-label">
+                                <?= $formData['qty']['label'] ?>
+                            </label>
+                            <input type="number" id="qty" name="qty"
+                                min="<?= $formData['qty']['min'] ?>" step="<?= $formData['qty']['step'] ?>"
+                                class="form-input">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <!-- Pricing Section -->
+                <div class="form-section">
+                    <h3 class="section-title"><?= __('Pricing') ?></h3>
+                    <div class="form-grid pricing">
+
+                        <div class="sale-price">
+                            <!-- Sale Price -->
+                            <div class="form-field">
+                                <label for="sale_price" class="field-label">
+                                    <?= $formData['sale_price']['label'] ?>
+                                </label>
+                                <input type="number" id="sale_price" name="sale_price"
+                                    min="<?= $formData['sale_price']['min'] ?>"
+                                    step="<?= $formData['sale_price']['step'] ?>" class="form-input">
+                            </div>
+
+                            <!-- Sale From -->
+                            <div class="form-field">
+                                <label for="sale_from" class="field-label">
+                                    <?= $formData['sale_from']['label'] ?>
+                                </label>
+                                <input type="date" id="sale_from" name="sale_from" class="form-input">
+                            </div>
+
+                            <!-- Sale To -->
+                            <div class="form-field">
+                                <label for="sale_to" class="field-label">
+                                    <?= $formData['sale_to']['label'] ?>
+                                </label>
+                                <input type="date" id="sale_to" name="sale_to" class="form-input">
+                            </div>
+                        </div>
+
+                        <div class="outlet-price">
+                            <!-- Outlet Price -->
+                            <div class="form-field">
+                                <label for="outlet_price" class="field-label">
+                                    <?= $formData['outlet_price']['label'] ?>
+                                </label>
+                                <input type="number" id="outlet_price" name="outlet_price"
+                                    min="<?= $formData['outlet_price']['min'] ?>"
+                                    step="<?= $formData['outlet_price']['step'] ?>" class="form-input">
+                            </div>
+
+                            <!-- Outlet From -->
+                            <div class="form-field">
+                                <label for="outlet_from" class="field-label">
+                                    <?= $formData['outlet_from']['label'] ?>
+                                </label>
+                                <input type="date" id="outlet_from" name="outlet_from" class="form-input">
+                            </div>
+
+                            <!-- Outlet To -->
+                            <div class="form-field">
+                                <label for="outlet_to" class="field-label">
+                                    <?= $formData['outlet_to']['label'] ?>
+                                </label>
+                                <input type="date" id="outlet_to" name="outlet_to" class="form-input">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inventory Section -->
+                <div class="form-section">
+                    <h3 class="section-title"><?= __('Inventory & Logistics') ?></h3>
+                    <div class="form-grid">
+                        <!-- Cost -->
+                        <div class="form-field">
+                            <label for="cost" class="field-label">
+                                <?= $formData['cost']['label'] ?>
+                            </label>
+                            <input type="text" id="cost" name="cost"
+                                class="form-input price" inputmode="decimal" pattern="^\d+(\.\d{1,2})?$" step="0.01">
+                        </div>
+
+                        <!-- Logistic Cost -->
+                        <div class="form-field">
+                            <label for="logistic_cost" class="field-label">
+                                <?= $formData['logistic_cost']['label'] ?>
+                            </label>
+                            <input type="text" id="logistic_cost" name="logistic_cost"
+                                class="form-input price" inputmode="decimal" pattern="^\d+(\.\d{1,2})?$" step="0.01">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+            <a href="<?= $block->getProductListUrl() ?>" class="btn btn-secondary">
+                <?= __('Cancel') ?>
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+                <?= $block->getSubmitButtonText() ?>
+            </button>
+        </div>
+    </form>
+</div>
+
+<style>
+    /* .product-bulk-edit-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.section-description {
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+.form-row {
+    display: flex;
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.form-row .form-section {
+    flex: 1;
+}
+
+.form-section h3 {
+    font-size: 16px;
+    margin-bottom: 15px;
+    color: #333;
+}
+
+.products-preview {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 15px;
+    max-height: 400px;
+    overflow-y: auto;
+    border: 1px solid #ddd;
+    padding: 15px;
+    border-radius: 4px;
+}
+
+.product-preview-item {
+    padding: 10px;
+    border: 1px solid #eee;
+    border-radius: 4px;
+    background: #f9f9f9;
+}
+
+.product-info strong {
+    display: block;
+    color: #333;
+}
+
+.sku {
+    color: #666;
+    font-size: 12px;
+}
+
+.current-values {
+    margin-top: 5px;
+}
+
+.current-values small {
+    color: #888;
+} */
+</style>

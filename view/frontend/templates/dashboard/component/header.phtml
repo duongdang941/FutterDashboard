@@ -1,0 +1,142 @@
+<?php
+/**
+ * @var \Ecentura\FutterDashboard\Block\Dashboard\Component\Header $block
+ */
+
+?>
+
+<header class="header">
+    <!-- Menu Toggle Button -->
+    <button class="menu-toggle" id="menuToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 512 512">
+            <path fill="currentColor" d="M186.2 139.6h139.6V0H186.2v139.6zM372.4 0v139.6H512V0H372.4zM0 139.6h139.6V0H0v139.6zm186.2 186.2h139.6V186.2H186.2v139.6zm186.2 0H512V186.2H372.4v139.6zM0 325.8h139.6V186.2H0v139.6zM186.2 512h139.6V372.4H186.2V512zm186.2 0H512V372.4H372.4V512zM0 512h139.6V372.4H0V512z"/>
+        </svg>
+    </button>
+
+    <div class="header-right">
+        <?= $block->getLayout()->getBlock('breadcrumbs')
+        ? $block->getLayout()->getBlock('breadcrumbs')->toHtml()
+        : '' ?>
+
+        <?php if ($block->isSuperAdmin()): ?>
+            <div>
+                <button class="notification-bell" id="notificationBell">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" class="bell-icon">
+                        <path fill="currentColor"
+                            d="M320 64C302.3 64 288 78.3 288 96L288 99.2C215 114 160 178.6 160 256L160 277.7C160 325.8 143.6 372.5 113.6 410.1L103.8 422.3C98.7 428.6 96 436.4 96 444.5C96 464.1 111.9 480 131.5 480L508.4 480C528 480 543.9 464.1 543.9 444.5C543.9 436.4 541.2 428.6 536.1 422.3L526.3 410.1C496.4 372.5 480 325.8 480 277.7L480 256C480 178.6 425 114 352 99.2L352 96C352 78.3 337.7 64 320 64zM258 528C265.1 555.6 290.2 576 320 576C349.8 576 374.9 555.6 382 528L258 528z" />
+                    </svg>
+                    <span class="notification-badge" id="notificationBadge"><?= $block->getUnreadNotificationsCount() ?></span>
+                </button>
+            </div>
+        <?php endif; ?>
+    </div>
+
+    <div class="notification-popup-overlay" id="notificationPopupOverlay">
+        <div class="popup" role="dialog" aria-labelledby="popup-title" aria-modal="true">
+            <div class="popup-header">
+                <div class="header-left">
+                    <h2 id="popup-title" class="title"><?= __('Notifications') ?></h2>
+                    <p class="subtitle"><?= __('Stay Updated with Your Latest Notifications') ?></p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-expand" type="button">⤢</button>
+                    <button class="btn-close" type="button">×</button>
+                </div>
+            </div>
+            <div class="popup-content" id="popup-content">
+                <!-- Content sẽ load qua AJAX -->
+            </div>
+        </div>
+    </div>
+
+</header>
+
+<script>
+    require([
+        'jquery',
+        'mage/translate',
+        'mage/loader',
+        'Magento_Ui/js/modal/alert',
+        'Magento_Ui/js/modal/confirm'
+    ], function ($, $t, loader, alert, confirm) {
+        'use strict';
+
+        var $overlay = $('#notificationPopupOverlay'),
+            $content = $('#popup-content'),
+            $notificationsUrl = "<?= $block->escapeUrl($block->getNotificationUrl()) ?>";
+
+        // Hiện alert modal
+        function showAlert(title, message) {
+            alert({
+                title: title,
+                content: message,
+                actions: { always: function (){} }
+            });
+        }
+
+        // Hiện confirm modal (ví dụ xóa tất cả notifications)
+        function showConfirm(title, message, onConfirm) {
+            confirm({
+                title: title,
+                content: message,
+                actions: {
+                    confirm: onConfirm,
+                    cancel: function(){}
+                }
+            });
+        }
+
+        // Click notification bell
+        $('#notificationBell').on('click', function () {
+            if (!$overlay.hasClass('show')) {
+                $content.loader({icon: true});
+                $content.loader('show');
+
+                $.ajax({
+                    url: $notificationsUrl,
+                    type: 'POST',
+                    dataType: 'json',
+                    data: {
+                        block_name: "notification.list"
+                    }
+                }).done(function (res) {
+                    if (res.success) {
+                        $content.html(res.content);
+
+                        // Ví dụ: bind nút clear all notifications trong content
+                        var $clearBtn = $content.find('#clearNotifications');
+                        if ($clearBtn.length) {
+                            $clearBtn.on('click', function () {
+                                showConfirm(
+                                    $t('Confirm'),
+                                    $t('Do you really want to clear all notifications?'),
+                                    function () {
+                                        // TODO: gọi ajax clear
+                                        showAlert($t('Success'), $t('All notifications cleared.'));
+                                    }
+                                );
+                            });
+                        }
+
+                    } else {
+                        showAlert($t('Error'), res.message || $t('Failed to load notifications.'));
+                    }
+                }).fail(function () {
+                    showAlert($t('Error'), $t('Network error. Please try again.'));
+                }).always(function () {
+                    $content.loader('hide');
+                });
+
+                $overlay.addClass('show');
+            } else {
+                $overlay.removeClass('show');
+            }
+        });
+
+        $overlay.on('click', function (e) {
+            if (e.target === this || $(e.target).hasClass('btn-close')) {
+                $overlay.removeClass('show');
+            }
+        });
+    });
+</script>

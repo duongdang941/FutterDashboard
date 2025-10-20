@@ -1,0 +1,115 @@
+<?php
+/**
+ * @var \Ecentura\FutterDashboard\Block\Supplier\Orders $block
+ */
+$supplierOptions = $block->getSupplierOptions();
+?>
+<?php
+$emailTemplate = '<table width="100%" border="0" cellspacing="0" cellpadding="0"
+       style="font-family: Arial, sans-serif; font-size:14px; color:#333; background-color:#f9f9f9; padding:20px;">
+    <tr>
+        <td align="center">
+            <!-- Inner container -->
+            <table width="600" border="0" cellspacing="0" cellpadding="0"
+                   style="background-color:#ffffff; border:1px solid #ddd; border-radius:6px; overflow:hidden; width:600px; margin:0 auto;">
+                <!-- Body -->
+                <tr>
+                    <td style="padding:20px;">
+
+                        <p style="margin:0 0 12px 0;">Dear,
+                            <span style="font-weight:bold; color:#000;" class="supplier-name">...</span>
+                        </p>
+
+                        <p style="margin:0 0 30px 0;">
+                            I hope this email finds you well.<br>
+                            We would like to place an order with the following details:
+                        </p>
+
+                        <!-- Order Table -->
+                        {Table order-list}
+
+                        <p style="margin:30px 0 12px 0;">
+                            Please confirm the availability and provide the estimated delivery time.
+                        </p>
+
+                        <p style="margin:0 0 12px 0;">
+                            If you need any additional information, feel free to contact me.
+                        </p>
+
+                        <p style="margin:0 0 12px 0;">Thank you for your support.</p>
+
+                        <p style="margin:0;">
+                            Best regards,
+                        </p>
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>';
+
+?>
+<div id="supplier-orders" class="supplier-orders"
+     data-send-url="<?= $block->escapeUrl($block->getSendUrl()) ?>"
+     data-template-url="<?= $block->escapeUrl($block->getTemplateUrl()) ?>"
+     data-suppliers='<?= $block->escapeHtml(json_encode($supplierOptions)) ?>'
+     data-email-template='<?= $block->escapeHtml($emailTemplate) ?>'>
+    <!-- Create Order Section -->
+    <div class="order-creation-section">
+        <h3><?= $block->escapeHtml(__('Create Order')) ?></h3>
+        <div class="table-wrapper">
+            <table class="data-table orders-rows" id="ordersRowsTable">
+                <thead>
+                <tr>
+                    <th><?= $block->escapeHtml(__('SKU')) ?></th>
+                    <th><?= $block->escapeHtml(__('Qty')) ?></th>
+                    <th><?= $block->escapeHtml(__('Wish Date')) ?></th>
+                    <th class="actions-column"><?= $block->escapeHtml(__('Actions')) ?></th>
+                </tr>
+                </thead>
+                <tbody id="ordersRowsBody">
+                <!-- dynamic rows -->
+                </tbody>
+            </table>
+        </div>
+
+        <script type="text/x-magento-init">
+        {
+            "*": {
+                "Ecentura_FutterDashboard/js/orders": {}
+            }
+        }
+        </script>
+        <div class="order-actions">
+            <button type="button" class="btn btn-primary"
+                    id="saveOrderRows"><?= $block->escapeHtml(__('Save')) ?></button>
+        </div>
+    </div>
+
+    <!-- Send Email Section -->
+    <div id="ordersEmailSection" class="orders-email-section">
+        <h3><?= $block->escapeHtml(__('Send Email to Supplier')) ?></h3>
+        <div class="form-group">
+            <label class="form-label"><strong><?= $block->escapeHtml(__('Supplier Email')) ?></strong></label>
+            <select id="supplierEmailSelect" class="form-select"
+                    data-placeholder="<?= $block->escapeHtml(__('Select a supplier')) ?>">
+                <option value=""><?= $block->escapeHtml(__('Select a supplier')) ?></option>
+                <?php foreach ($supplierOptions as $opt): ?>
+                    <option
+                        value="<?= $block->escapeHtmlAttr($opt['value']) ?>"><?= $block->escapeHtml($opt['label']) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label"><strong><?= $block->escapeHtml(__('Email Content')) ?></strong></label>
+            <textarea id="supplierEmailContent" rows="10" class="form-input"
+                      placeholder="<?= $block->escapeHtml(__('Dear,...')) ?>"></textarea>
+        </div>
+
+        <div class="form-group">
+            <button type="button" id="sendSupplierEmail"
+                    class="btn btn-primary send-button-right"><?= $block->escapeHtml(__('Send')) ?></button>
+        </div>
+    </div>
+</div>

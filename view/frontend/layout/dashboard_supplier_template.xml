@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+
+<!-- Layout handle for notification index - contains all notification blocks -->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" layout="1column" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="dashboard_index_index"/>
+    <head>
+        <css src="Ecentura_FutterDashboard::css/main.css"/>
+        <css src="Ecentura_FutterDashboard::css/notification.css"/>
+    </head>
+    <body>
+        <attribute name="class" value="futter-dashboard"/>
+        <referenceContainer name="content">
+            <block class="Ecentura\FutterDashboard\Block\Supplier\ManageSupplier" name="manage.supplier"
+                   template="Ecentura_FutterDashboard::supplier/manage.phtml" cacheable="false">
+            </block>
+
+            <!-- Orders block to be loaded via AJAX when clicking Orders tab -->
+            <block class="Ecentura\FutterDashboard\Block\Supplier\Orders" name="supplier.orders"
+                   template="Ecentura_FutterDashboard::supplier/orders.phtml" cacheable="false">
+            </block>
+
+            <!-- Order History block -->
+            <block class="Ecentura\FutterDashboard\Block\Supplier\OrderHistory" name="supplier.history"
+                   template="Ecentura_FutterDashboard::supplier/history.phtml" cacheable="false">
+            </block>
+        </referenceContainer>
+    </body>
+</page>

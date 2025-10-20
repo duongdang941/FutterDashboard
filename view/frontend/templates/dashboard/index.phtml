@@ -1,0 +1,424 @@
+<?php
+
+/**
+ * @var \Ecentura\FutterDashboard\Block\Dashboard\Index $block
+ */
+?>
+<!-- Dashboard Content -->
+<div class="content">
+    <div class="content-header">
+        <div class="content-header__main">
+            <h1><?= $block->escapeHtml(__('Dashboard')) ?></h1>
+            <div class="content-actions">
+                <div class="action-buttons">
+                    <a class="btn btn-primary" href="#">
+                        <?= __('Statistics') ?>
+                    </a>
+                    <a class="btn btn-primary" href="#">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 304 384">
+                            <path fill="currentColor" d="M299 213H171v128h-43V213H0v-42h128V43h43v128h128v42z"></path>
+                        </svg>
+                        <?= __('Sales') ?>
+                    </a>
+                    <a class="btn btn-primary" href="#">
+                        <?= __('Warehouse management') ?>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <?php
+    $products = $block->getFutterProducts();
+    $totalItems = $block->getTotalFutterProducts();
+    $totalWeight = $block->getTotalWeight();
+    $totalSales = $block->getTotalSales();
+    $totalQty = $block->getTotalQty();
+    ?>
+    <section class="metrics-container">
+        <div class="metric-box">
+            <div class="metric-label"><?= __("Total Feed Stock") ?></div>
+            <div class="metric-value"><?= $totalWeight ?> kg</div>
+        </div>
+        <div class="metric-box">
+            <div class="metric-label"><?= __("Total Sales This Year") ?></div>
+            <div class="metric-value"><?= $block->formatPrice($totalSales) ?></div>
+        </div>
+        <div class="metric-box">
+            <div class="metric-label"><?= __("Total Stock Coverage") ?></div>
+            <div class="metric-value"><?= $totalQty ?> Tage</div>
+        </div>
+    </section>
+
+    <form id="dashboardFilterForm" method="get" action="<?= $block->escapeUrl($block->getUrl('*/*/*')) ?>" class="filters-form">
+        <input type="hidden" name="p" value="1">
+        <input type="hidden" name="limit" value="<?= $block->escapeHtmlAttr($block->getLimit()) ?>">
+
+        <section class="action-bottom-metrics">
+            <div class="toolbar-actions">
+                <div class="search-container">
+                    <input type="text" name="filter_search"
+                        value="<?= $block->escapeHtmlAttr($block->getFilterValue('filter_search')) ?>"
+                        placeholder="<?= $block->escapeHtmlAttr(__('Search for products')) ?>"
+                        class="search-input">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" size="16">
+                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17.5 17.5L22 22m-2-11a9 9 0 1 0-18 0a9 9 0 0 0 18 0" color="currentColor"></path>
+                    </svg>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn-icon filter-toggle" type="button" aria-expanded="false" aria-controls="dashboardFilterContainer">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24">
+                            <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M4 4h16v2.172a2 2 0 0 1-.586 1.414L15 12v7l-6 2v-8.5L4.52 7.572A2 2 0 0 1 4 6.227V4z" />
+                        </svg>
+                    </button>
+                    <a class="btn btn-primary" href="javascript:void(0);" onclick="clearFilters()">
+                        <?= __('Clear Filter') ?>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <div class="filter-container" id="dashboardFilterContainer" style="display:none;">
+            <div class="filter-panel">
+                <div class="filter-group">
+                    <label for="filter-id">ID</label>
+                    <input type="text" id="filter-id" name="filter_id"
+                        value="<?= $block->escapeHtmlAttr($block->getFilterValue('filter_id')) ?>"
+                        placeholder="<?= $block->escapeHtmlAttr(__('Filter by ID')) ?>">
+                </div>
+                <div class="filter-group">
+                    <label for="filter-name"><?= $block->escapeHtml(__('Name')) ?></label>
+                    <input type="text" id="filter-name" name="filter_name"
+                        value="<?= $block->escapeHtmlAttr($block->getFilterValue('filter_name')) ?>"
+                        placeholder="<?= $block->escapeHtmlAttr(__('Filter by name')) ?>">
+                </div>
+                <div class="filter-group">
+                    <label for="filter-sku">SKU</label>
+                    <input type="text" id="filter-sku" name="filter_sku"
+                        value="<?= $block->escapeHtmlAttr($block->getFilterValue('filter_sku')) ?>"
+                        placeholder="<?= $block->escapeHtmlAttr(__('Filter by SKU')) ?>">
+                </div>
+                <div class="filter-group">
+                    <label for="filter-ean">EAN</label>
+                    <input type="text" id="filter-ean" name="filter_ean"
+                        value="<?= $block->escapeHtmlAttr($block->getFilterValue('filter_ean')) ?>"
+                        placeholder="<?= $block->escapeHtmlAttr(__('Filter by EAN')) ?>">
+                </div>
+                <div class="filter-group">
+                    <label for="filter-status"><?= $block->escapeHtml(__('Status')) ?></label>
+                    <select id="filter-status" name="filter_status">
+                        <option value="" <?= $block->getFilterValue('filter_status') === '' ? 'selected' : '' ?>><?= $block->escapeHtml(__('All')) ?></option>
+                        <option value="1" <?= $block->getFilterValue('filter_status') === '1' ? 'selected' : '' ?>><?= $block->escapeHtml(__('Active')) ?></option>
+                        <option value="0" <?= $block->getFilterValue('filter_status') === '0' ? 'selected' : '' ?>><?= $block->escapeHtml(__('Inactive')) ?></option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filter-price"><?= $block->escapeHtml(__('Price')) ?></label>
+                    <input type="text" id="filter-price" name="filter_price"
+                        value="<?= $block->escapeHtmlAttr($block->getFilterValue('filter_price')) ?>"
+                        placeholder="<?= $block->escapeHtmlAttr(__('Filter by price')) ?>">
+                </div>
+                <div class="filter-group">
+                    <label for="filter-sale-price"><?= $block->escapeHtml(__('Sale Price')) ?></label>
+                    <input type="text" id="filter-sale-price" name="filter_sale_price"
+                        value="<?= $block->escapeHtmlAttr($block->getFilterValue('filter_sale_price')) ?>"
+                        placeholder="<?= $block->escapeHtmlAttr(__('Filter by sale price')) ?>">
+                </div>
+                <div class="filter-group">
+                    <label for="filter-outlet-price"><?= $block->escapeHtml(__('Outlet Price')) ?></label>
+                    <input type="text" id="filter-outlet-price" name="filter_outlet_price"
+                        value="<?= $block->escapeHtmlAttr($block->getFilterValue('filter_outlet_price')) ?>"
+                        placeholder="<?= $block->escapeHtmlAttr(__('Filter by outlet price')) ?>">
+                </div>
+                <div class="filter-group filter-group--range">
+                    <label><?= $block->escapeHtml(__('Sale Time')) ?></label>
+                    <div class="range-inputs">
+                        <input type="date" id="filter-sale-from" name="filter_sale_from"
+                            value="<?= $block->escapeHtmlAttr($block->getFilterValue('filter_sale_from')) ?>">
+                        <span>-</span>
+                        <input type="date" id="filter-sale-to" name="filter_sale_to"
+                            value="<?= $block->escapeHtmlAttr($block->getFilterValue('filter_sale_to')) ?>">
+                    </div>
+                </div>
+                <div class="filter-group filter-group--range">
+                    <label><?= $block->escapeHtml(__('Outlet Time')) ?></label>
+                    <div class="range-inputs">
+                        <input type="date" id="filter-outlet-from" name="filter_outlet_from"
+                            value="<?= $block->escapeHtmlAttr($block->getFilterValue('filter_outlet_from')) ?>">
+                        <span>-</span>
+                        <input type="date" id="filter-outlet-to" name="filter_outlet_to"
+                            value="<?= $block->escapeHtmlAttr($block->getFilterValue('filter_outlet_to')) ?>">
+                    </div>
+                </div>
+                <div class="filter-actions">
+                    <a class="btn btn-secondary" href="<?= $block->escapeUrl($block->getResetUrl()) ?>">
+                        <?= $block->escapeHtml(__('Reset filters')) ?>
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <?= $block->escapeHtml(__('Search')) ?>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <section class="product-statistics-container">
+            <div class="counts">
+                <h2 class="total-items"><?= __("Total number of items: ") . $totalItems ?></h2>
+                <!-- <p class="status-line">0 Artikel in Doustenarbeit</p>
+            <p class="status-line">20 Artikel in Probarkicht</p>
+            <p class="status-line">0 Artikel in Japananglicht</p> -->
+            </div>
+
+            <div class="action-buttons">
+                <button class="selected-all btn btn-primary"><?= __("Select All") ?></button>
+                <a class="edit-selected-link btn btn-primary disabled" href="javascript:void(0);" aria-disabled="true">
+                    <?= __("Edit Selected") ?>
+                </a>
+            </div>
+        </section>
+    </form>
+
+    <section class="product-grid-dashboard">
+
+        <div class="owl-carousel-mb owl-theme">
+            <?php
+            function renderDetail($label, $value, $isPrice = false)
+            {
+                if ($isPrice) {
+                    if ($value === null || $value === '' || $value === false) {
+                        return;
+                    }
+
+                    $numeric = preg_replace('/[^0-9.,-]/', '', $value);
+                    $numeric = str_replace(',', '.', $numeric);
+                    if ((float)$numeric == 0.0) {
+                        return;
+                    }
+                } else {
+                    if ($value === null || $value === '' || $value === false) {
+                        return;
+                    }
+                }
+            ?>
+                <div class="detail-line">
+                    <?= __($label) ?>
+                    <span class="value"><?= $isPrice ? $value : $value ?></span>
+                </div>
+            <?php
+            }
+            ?>
+            <?php foreach ($block->getFutterProducts() as $product): ?>
+                <div class="product-card">
+                    <input type="checkbox" class="product-checkbox" data-id="<?= $product->getEntityId() ?>" onchange="updateSelectedProducts()">
+                    <div class="product-image">
+                        <img class="img main-image" src="/media/<?= $block->escapeHtml($product->getImage()) ?>" alt="<?= $block->escapeHtml($product->getName()) ?>">
+                    </div>
+                    <div class="product-name"
+                        data-entity-id="<?= $block->escapeHtml($product->getEntityId()) ?>"
+                        data-product-id="<?= $block->escapeHtml($product->getProductId()) ?>">
+                        <?= $block->escapeHtml($product->getName()) ?>
+                    </div>
+                    <div class="product-details">
+                        <?php
+                        renderDetail("Sku", $block->escapeHtml($product->getSku()));
+                        renderDetail("Ean", $block->escapeHtml($product->getEan()));
+                        renderDetail("Price", $block->formatPrice($product->getPrice()), true);
+                        renderDetail("Sale price", $block->formatPrice($product->getSalePrice()), true);
+                        renderDetail("Sale from", $block->escapeHtml($product->getSaleFrom()));
+                        renderDetail("Sale to", $block->escapeHtml($product->getSaleTo()));
+                        renderDetail("Outlet price", $block->formatPrice($product->getOutletPrice()), true);
+                        renderDetail("Outlet from", $block->escapeHtml($product->getOutletFrom()));
+                        renderDetail("Outlet to", $block->escapeHtml($product->getOutletTo()));
+                        renderDetail("Cost", $block->formatPrice($product->getCost()), true);
+                        renderDetail("Logistic cost", $block->formatPrice($product->getLogisticCost()), true);
+                        renderDetail("Weight", $block->escapeHtml($product->getWeight()) ? $block->escapeHtml($product->getWeight()) . ' kg' : null);
+                        renderDetail("Qty", $block->escapeHtml($product->getQty()));
+                        renderDetail("Sync Status", $block->escapeHtml($product->getSyncStatus()));
+                        renderDetail("Last Sync At", $block->escapeHtml($product->getLastSyncAt()));
+                        renderDetail("Created At", $block->escapeHtml($product->getCreatedAt()));
+                        renderDetail("Updated At", $block->escapeHtml($product->getUpdatedAt()));
+                        renderDetail("Inv Logi Qty", $block->escapeHtml($product->getInvLogiQty()));
+                        ?>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    </section>
+
+    <?php $pagination = $block->getPaginationData(); ?>
+    <?php if ($pagination['total_pages'] > 1): ?>
+        <section class="pagination-container">
+            <div class="pagination">
+                <?php if ($pagination['has_prev']): ?>
+                    <a href="<?= $block->getUrl('*/*/*', ['_query' => ['p' => $pagination['prev_page'], 'limit' => $pagination['page_size']]]) ?>" class="page-link prev">
+                        <?= __('Previous') ?>
+                    </a>
+                <?php endif; ?>
+
+                <?php for ($i = max(1, $pagination['current_page'] - 2); $i <= min($pagination['total_pages'], $pagination['current_page'] + 2); $i++): ?>
+                    <?php if ($i == $pagination['current_page']): ?>
+                        <span class="page-link current"><?= $i ?></span>
+                    <?php else: ?>
+                        <a href="<?= $block->getUrl('*/*/*', ['_query' => ['p' => $i, 'limit' => $pagination['page_size']]]) ?>" class="page-link">
+                            <?= $i ?>
+                        </a>
+                    <?php endif; ?>
+                <?php endfor; ?>
+
+                <?php if ($pagination['has_next']): ?>
+                    <a href="<?= $block->getUrl('*/*/*', ['_query' => ['p' => $pagination['next_page'], 'limit' => $pagination['page_size']]]) ?>" class="page-link next">
+                        <?= __('Next') ?>
+                    </a>
+                <?php endif; ?>
+            </div>
+            <div class="pagination-info">
+                <?= __('Page %1 of %2 (%3 items total)', $pagination['current_page'], $pagination['total_pages'], $pagination['total_items']) ?>
+            </div>
+        </section>
+    <?php endif; ?>
+
+    <script>
+        require([
+            'jquery'
+        ], function($) {
+            'use strict';
+
+            var $filterForm = $('#dashboardFilterForm');
+
+            $filterForm.on('submit', function() {
+                var $fields = $filterForm.find('input[name], select[name], textarea[name]').add($('[form="dashboardFilterForm"][name]'));
+
+                $fields.each(function() {
+                    var $field = $(this);
+
+                    if ($field.is('[type="hidden"]')) {
+                        return;
+                    }
+
+                    var value = $field.val();
+                    if (value === '' || value === null) {
+                        $field.attr('data-original-name', $field.attr('name'));
+                        $field.removeAttr('name');
+                    }
+                });
+
+                setTimeout(function() {
+                    $fields.filter('[data-original-name]').each(function() {
+                        var $field = $(this);
+                        $field.attr('name', $field.attr('data-original-name'));
+                        $field.removeAttr('data-original-name');
+                    });
+                });
+            });
+
+            $('.search-input').on('keypress', function(e) {
+                if (e.which === 13) { // Enter key
+                    $filterForm.submit();
+                }
+            });
+
+            var $filterContainer = $('#dashboardFilterContainer');
+            var $filterToggle = $('.filter-toggle');
+            var $externalFields = $('[form="dashboardFilterForm"][name]');
+
+            function hasValue($field) {
+                var value = $field.val();
+                return value !== undefined && value !== null && String(value).trim() !== '';
+            }
+
+            var hasActiveFilters = $filterContainer
+                .find('input[name^="filter_"], select[name^="filter_"]')
+                .filter(function() {
+                    return hasValue($(this));
+                }).length > 0 || $externalFields.filter('[name="filter_search"]').filter(function() {
+                    return hasValue($(this));
+                }).length > 0;
+
+            if (hasActiveFilters) {
+                $filterContainer.show().addClass('is-open');
+                $filterToggle.attr('aria-expanded', 'true');
+            }
+
+            $filterToggle.on('click', function() {
+                if (!$filterContainer.length) {
+                    return;
+                }
+
+                if ($filterContainer.hasClass('is-open')) {
+                    $filterContainer.stop(true, true).slideUp(200, function() {
+                        $filterContainer.removeClass('is-open');
+                    });
+                    $filterToggle.attr('aria-expanded', 'false');
+                } else {
+                    $filterContainer.addClass('is-open').stop(true, true).slideDown(200);
+                    $filterToggle.attr('aria-expanded', 'true');
+                }
+            });
+
+            window.updateSelectedProducts = function() {
+                var ids = [];
+                $('.product-checkbox:checked').each(function() {
+                    ids.push($(this).data('id'));
+                });
+
+                var link = document.querySelector('.edit-selected-link');
+                var baseUrl = '/dashboard/product/edit/id/';
+                var bulkUrl = '/dashboard/product/bulkedit/?ids=';
+
+                if (ids.length > 1) {
+                    // Multiple products selected - use bulk edit
+                    link.href = bulkUrl + ids.join(',');
+                    link.textContent = "<?= __('Edit Selected') ?>" + ' (' + ids.length + ')';
+                    link.classList.remove('disabled');
+                    link.removeAttribute('aria-disabled');
+                } else if (ids.length === 1) {
+                    // Single product selected - use regular edit
+                    link.href = baseUrl + ids[0];
+                    link.textContent = "<?= __('Edit Selected') ?>";
+                    link.classList.remove('disabled');
+                    link.removeAttribute('aria-disabled');
+                } else {
+                    link.href = "javascript:void(0);";
+                    link.textContent = "<?= __('Edit Selected') ?>";
+                    link.classList.add('disabled');
+                    link.setAttribute('aria-disabled', 'true');
+                }
+            };
+
+            window.clearFilters = function() {
+                $('#dashboardFilterForm input[name^="filter_"], #dashboardFilterForm select[name^="filter_"]').val('');
+                $('[form="dashboardFilterForm"][name="filter_search"]').val('');
+            };
+
+            $(document).on('click', '.selected-all', function() {
+                let allChecked = $('.product-checkbox:checked').length === $('.product-checkbox').length;
+                $('.product-checkbox').prop('checked', !allChecked);
+                updateSelectedProducts();
+                // $(this).text(allChecked ? 'Select All' : 'Unselect All');
+            });
+
+            if ($(window).width() < 768) {
+                $(document).ready(function() {
+                    $('.product-grid-dashboard .owl-carousel-mb').owlCarousel({
+                        loop: false,
+                        margin: 20,
+                        nav: true,
+                        dots: false,
+                        responsive: {
+                            0: {
+                                items: 1
+                            },
+                            600: {
+                                items: 2
+                            }
+                        }
+                    });
+                });
+            }
+
+        });
+    </script>
+
+</div>

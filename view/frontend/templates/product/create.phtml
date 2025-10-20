@@ -1,0 +1,716 @@
+<?php
+/**
+ * @var \Ecentura\FutterDashboard\Block\Product\Create $block
+ */
+$formData = $block->getFormData();
+$fieldConfig = $block->getFieldConfig();
+?>
+
+<div class="product-create-container">
+    <div class="page-header">
+        <h1 class="page-title"><?= __('Create New Product') ?></h1>
+        <div class="page-actions">
+            <a href="<?= $block->getProductListUrl() ?>" class="btn btn-secondary">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 1024 1024">
+                    <path fill="currentColor" d="M224 480h640a32 32 0 1 1 0 64H224a32 32 0 0 1 0-64z"/>
+                    <path fill="currentColor" d="m237.248 512l265.408 265.344a32 32 0 0 1-45.312 45.312l-288-288a32 32 0 0 1 0-45.312l288-288a32 32 0 1 1 45.312 45.312L237.248 512z"/>
+                </svg>
+                <?= __('Back to Products') ?>
+            </a>
+        </div>
+    </div>
+
+    <?php if ($block->hasDraftData()): ?>
+        <div class="draft-notice">
+            <div class="alert alert-info">
+                <i class="icon-info"></i>
+                <?= __('You have unsaved changes. Your data has been automatically restored.') ?>
+                <button type="button" class="btn-clear-draft" data-action="clear-draft">
+                    <?= __('Clear Draft') ?>
+                </button>
+            </div>
+        </div>
+    <?php endif; ?>
+
+    <form id="product-create-form" class="product-form" action="<?= $block->getFormAction() ?>" method="post"
+        enctype="multipart/form-data">
+        <?= $block->getBlockHtml('formkey') ?>
+
+        <div class="form-sections">
+            <!-- Basic Information Section -->
+            <div class="form-section">
+                <h2 class="section-title"><?= __('Basic Information') ?></h2>
+
+                <div class="form-basic">
+                    <!-- Product Image -->
+                    <div class="form-field image">
+                        <label for="image" class="field-label">
+                            <?= $fieldConfig['image']['label'] ?>
+                        </label>
+                        <div class="image-upload-container">
+                            <input type="file" id="image" name="image" accept="<?= $fieldConfig['image']['accept'] ?>"
+                                class="image-input">
+                            <div class="image-preview" id="image-preview">
+                                <img id="preview-img" src="" alt="<?= $block->escapeHtmlAttr(__('Preview')) ?>">
+                                <button type="button" class="btn-remove-image" data-action="remove-image">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24">
+                                        <path fill="currentColor" d="M20 8.7H4a.75.75 0 1 1 0-1.5h16a.75.75 0 0 1 0 1.5Z"/>
+                                        <path fill="currentColor" d="M16.44 20.75H7.56A2.4 2.4 0 0 1 5 18.49V8a.75.75 0 0 1 1.5 0v10.49c0 .41.47.76 1 .76h8.88c.56 0 1-.35 1-.76V8A.75.75 0 1 1 19 8v10.49a2.4 2.4 0 0 1-2.56 2.26Zm.12-13a.74.74 0 0 1-.75-.75V5.51c0-.41-.48-.76-1-.76H9.22c-.55 0-1 .35-1 .76V7a.75.75 0 1 1-1.5 0V5.51a2.41 2.41 0 0 1 2.5-2.26h5.56a2.41 2.41 0 0 1 2.53 2.26V7a.75.75 0 0 1-.75.76Z"/>
+                                        <path fill="currentColor" d="M10.22 17a.76.76 0 0 1-.75-.75v-4.53a.75.75 0 0 1 1.5 0v4.52a.75.75 0 0 1-.75.76Zm3.56 0a.75.75 0 0 1-.75-.75v-4.53a.75.75 0 0 1 1.5 0v4.52a.76.76 0 0 1-.75.76Z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="upload-placeholder" id="upload-placeholder">
+                                <i class="icon-upload"></i>
+                                <span><?= __('Click to upload image or drag and drop') ?></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <!-- Product Name -->
+                        <div class="form-field">
+                            <label for="name" class="field-label required">
+                                <?= $fieldConfig['name']['label'] ?>
+                            </label>
+                            <input type="text" id="name" name="name"
+                                value="<?= $block->escapeHtmlAttr($formData['name'] ?? '') ?>"
+                                maxlength="<?= $fieldConfig['name']['maxlength'] ?>" class="form-input" required>
+                        </div>
+
+                        <!-- SKU -->
+                        <div class="form-field">
+                            <label for="sku" class="field-label required">
+                                <?= $fieldConfig['sku']['label'] ?>
+                            </label>
+                            <input type="text" id="sku" name="sku"
+                                value="<?= $block->escapeHtmlAttr($formData['sku'] ?? '') ?>"
+                                maxlength="<?= $fieldConfig['sku']['maxlength'] ?>" class="form-input" required>
+                        </div>
+
+                        <!-- EAN -->
+                        <div class="form-field">
+                            <label for="ean" class="field-label">
+                                <?= $fieldConfig['ean']['label'] ?>
+                            </label>
+                            <input type="text" id="ean" name="ean"
+                                value="<?= $block->escapeHtmlAttr($formData['ean'] ?? '') ?>"
+                                maxlength="<?= $fieldConfig['ean']['maxlength'] ?>" class="form-input">
+                        </div>
+
+                        <!-- Active Status -->
+                        <div class="form-field">
+                            <label for="status" class="field-label required">
+                                <?= $fieldConfig['status']['label'] ?>
+                            </label>
+                            <select id="status" name="status" class="form-select" required>
+                                <option value="1" <?= ($formData['status'] ?? true) ? 'selected' : '' ?>>
+                                    <?= __('Active') ?>
+                                </option>
+                                <option value="0" <?= !($formData['status'] ?? true) ? 'selected' : '' ?>>
+                                    <?= __('Inactive') ?>
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- Price -->
+                        <div class="form-field">
+                            <label for="price" class="field-label required">
+                                <?= $fieldConfig['price']['label'] ?>
+                            </label>
+                            <input type="text" id="price" name="price"
+                                value="<?= $block->escapeHtmlAttr($formData['price'] ?? '') ?>" class="form-input price"
+                                inputmode="decimal" pattern="^\d+(\.\d{2})?$" required>
+                        </div>
+
+                        <!-- Weight -->
+                        <div class="form-field">
+                            <label for="weight" class="field-label">
+                                <?= $fieldConfig['weight']['label'] ?>
+                            </label>
+                            <input type="text" id="weight" name="weight"
+                                value="<?= $block->escapeHtmlAttr($formData['weight'] ?? $fieldConfig['weight']['default']) ?>"
+                                class="form-input weight" inputmode="decimal" pattern="^\d+(\.\d+)?$">
+                        </div>
+
+                        <!-- Quantity -->
+                        <div class="form-field">
+                            <label for="qty" class="field-label">
+                                <?= $fieldConfig['qty']['label'] ?>
+                            </label>
+                            <input type="number" id="qty" name="qty"
+                                value="<?= $block->escapeHtmlAttr($formData['qty'] ?? $fieldConfig['qty']['default']) ?>"
+                                min="<?= $fieldConfig['qty']['min'] ?>" step="<?= $fieldConfig['qty']['step'] ?>"
+                                class="form-input">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <!-- Pricing Section -->
+                <div class="form-section">
+                    <h2 class="section-title"><?= __('Pricing') ?></h2>
+                    <div class="form-grid pricing">
+
+                        <div class="sale-price">
+                            <!-- Sale Price -->
+                            <div class="form-field">
+                                <label for="sale_price" class="field-label">
+                                    <?= $fieldConfig['sale_price']['label'] ?>
+                                </label>
+                                <input type="number" id="sale_price" name="sale_price"
+                                    value="<?= $block->escapeHtmlAttr($formData['sale_price'] ?? '') ?>"
+                                    min="<?= $fieldConfig['sale_price']['min'] ?>"
+                                    step="<?= $fieldConfig['sale_price']['step'] ?>" class="form-input">
+                            </div>
+
+                            <!-- Sale From -->
+                            <div class="form-field">
+                                <label for="sale_from" class="field-label">
+                                    <?= $fieldConfig['sale_from']['label'] ?>
+                                </label>
+                                <input type="date" id="sale_from" name="sale_from"
+                                    value="<?= $block->escapeHtmlAttr($formData['sale_from'] ?? '') ?>"
+                                    class="form-input">
+                            </div>
+
+                            <!-- Sale To -->
+                            <div class="form-field">
+                                <label for="sale_to" class="field-label">
+                                    <?= $fieldConfig['sale_to']['label'] ?>
+                                </label>
+                                <input type="date" id="sale_to" name="sale_to"
+                                    value="<?= $block->escapeHtmlAttr($formData['sale_to'] ?? '') ?>"
+                                    class="form-input">
+                            </div>
+                        </div>
+
+                        <!-- Outlet Price -->
+                        <div class="outlet-price">
+                            <div class="form-field">
+                                <label for="outlet_price" class="field-label">
+                                    <?= $fieldConfig['outlet_price']['label'] ?>
+                                </label>
+                                <input type="number" id="outlet_price" name="outlet_price"
+                                    value="<?= $block->escapeHtmlAttr($formData['outlet_price'] ?? '') ?>"
+                                    min="<?= $fieldConfig['outlet_price']['min'] ?>"
+                                    step="<?= $fieldConfig['outlet_price']['step'] ?>" class="form-input">
+                            </div>
+
+                            <!-- Outlet From -->
+                            <div class="form-field">
+                                <label for="outlet_from" class="field-label">
+                                    <?= $fieldConfig['outlet_from']['label'] ?>
+                                </label>
+                                <input type="date" id="outlet_from" name="outlet_from"
+                                    value="<?= $block->escapeHtmlAttr($formData['outlet_from'] ?? '') ?>"
+                                    class="form-input">
+                            </div>
+
+                            <!-- Outlet To -->
+                            <div class="form-field">
+                                <label for="outlet_to" class="field-label">
+                                    <?= $fieldConfig['outlet_to']['label'] ?>
+                                </label>
+                                <input type="date" id="outlet_to" name="outlet_to"
+                                    value="<?= $block->escapeHtmlAttr($formData['outlet_to'] ?? '') ?>"
+                                    class="form-input">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inventory Section -->
+                <div class="form-section">
+                    <h2 class="section-title"><?= __('Inventory & Logistics') ?></h2>
+                    <div class="form-grid">
+                        <!-- Cost -->
+                        <div class="form-field">
+                            <label for="cost" class="field-label">
+                                <?= $fieldConfig['cost']['label'] ?>
+                            </label>
+                            <input type="text" id="cost" name="cost"
+                                value="<?= $block->escapeHtmlAttr($formData['cost'] ?? $fieldConfig['cost']['default']) ?>"
+                                class="form-input price" inputmode="decimal" pattern="^\d+(\.\d{2})?$">
+                        </div>
+
+                        <!-- Logistic Cost -->
+                        <div class="form-field">
+                            <label for="logistic_cost" class="field-label">
+                                <?= $fieldConfig['logistic_cost']['label'] ?>
+                            </label>
+                            <input type="text" id="logistic_cost" name="logistic_cost"
+                                value="<?= $block->escapeHtmlAttr($formData['logistic_cost'] ?? $fieldConfig['logistic_cost']['default']) ?>"
+                                class="form-input price" inputmode="decimal" pattern="^\d+(\.\d{2})?$">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+            <a href="<?= $block->getProductListUrl() ?>" class="btn btn-secondary">
+                <?= __('Cancel') ?>
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+                <?= __('Save Product') ?>
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+    require(["jquery", "Magento_Ui/js/modal/alert", "mage/translate", "jquery/ui"], function ($, alert, $t) {
+        $(document).ready(function () {
+            var productFormManager = {
+                options: {
+                    form: '#product-create-form',
+                    autoSaveDelay: 2000,
+                    saveUrl: '<?= $block->getAutoSaveUrl() ?>',
+                    loadUrl: '<?= $block->getDraftDataUrl() ?>'
+                },
+
+                autoSaveTimeout: null,
+                isAutoSaving: false,
+                lastSavedData: '',
+
+                init: function () {
+                    this.form = $(this.options.form);
+                    if (!this.form.length) return;
+
+                    this._setupImageUpload();
+                    this._setupPriceDateFields();
+                    this._setupDateRangeValidation();
+                    this._setupNumberInputValidation();
+                    this._setupAutoSave();
+                    this._loadDraftData();
+                    this.lastSavedData = this._getFormDataString();
+                },
+
+                _setupImageUpload: function () {
+                    var imageInput = $('#image');
+                    var imagePreview = $('#image-preview');
+                    var previewImg = $('#preview-img');
+                    var uploadPlaceholder = $('#upload-placeholder');
+                    var removeImageBtn = $('.btn-remove-image');
+                    var imageContainer = $('.image-upload-container');
+
+                    if (!imageInput.length) return;
+
+                    // Handle file selection
+                    imageInput.on('change', function (e) {
+                        var file = e.target.files[0];
+                        if (file) {
+                            // Validate file type
+                            var allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+                            if (allowedTypes.indexOf(file.type) === -1) {
+                                alert({
+                                    title: $t('Error'),
+                                    content: $t('Please select a valid image file (JPEG, PNG, GIF)')
+                                });
+                                imageInput.val('');
+                                return;
+                            }
+
+                            // Validate file size (max 5MB)
+                            var maxSize = 5 * 1024 * 1024; // 5MB
+                            if (file.size > maxSize) {
+                                alert({
+                                    title: $t('Error'),
+                                    content: $t('File size must be less than 5MB')
+                                });
+                                imageInput.val('');
+                                return;
+                            }
+
+                            // Show preview
+                            var reader = new FileReader();
+                            reader.onload = function (e) {
+                                previewImg.attr('src', e.target.result);
+                                imageContainer.addClass('active');
+                            };
+                            reader.readAsDataURL(file);
+                        }
+                    });
+
+                    // Handle remove image
+                    removeImageBtn.on('click', function () {
+                        imageInput.val('');
+                        previewImg.attr('src', '');
+                        imageContainer.removeClass('active');
+                    });
+
+                    // Handle drag and drop
+                    if (imageContainer.length) {
+                        imageContainer.on('dragover', function (e) {
+                            e.preventDefault();
+                            $(this).addClass('drag-over');
+                        });
+
+                        imageContainer.on('dragleave', function (e) {
+                            e.preventDefault();
+                            $(this).removeClass('drag-over');
+                        });
+
+                        imageContainer.on('drop', function (e) {
+                            e.preventDefault();
+                            $(this).removeClass('drag-over');
+
+                            var files = e.originalEvent.dataTransfer.files;
+                            if (files.length > 0) {
+                                imageInput[0].files = files;
+                                imageInput.trigger('change');
+                            }
+                        });
+
+                        // Click to upload
+                        uploadPlaceholder.on('click', function () {
+                            imageInput.click();
+                        });
+                    }
+                },
+
+                _setupPriceDateFields: function () {
+                    var self = this;
+
+                    // Sale price controls sale dates
+                    this._toggleDateFields('sale_price', 'sale_from', 'sale_to');
+
+                    // Outlet price controls outlet dates
+                    this._toggleDateFields('outlet_price', 'outlet_from', 'outlet_to');
+                },
+
+                _toggleDateFields: function (priceFieldId, fromDateId, toDateId) {
+                    var priceField = $('#' + priceFieldId);
+                    var fromDateField = $('#' + fromDateId);
+                    var toDateField = $('#' + toDateId);
+
+                    if (!priceField.length || !fromDateField.length || !toDateField.length) return;
+
+                    function updateDateFields() {
+                        var hasPrice = priceField.val() && parseFloat(priceField.val()) > 0;
+
+                        if (hasPrice) {
+                            // Enable date fields when price is entered
+                            fromDateField.prop('disabled', false);
+                            toDateField.prop('disabled', false);
+                            fromDateField.closest('.form-field').removeClass('disabled');
+                            toDateField.closest('.form-field').removeClass('disabled');
+                        } else {
+                            // Disable and clear date fields when no price
+                            fromDateField.prop('disabled', true);
+                            toDateField.prop('disabled', true);
+                            fromDateField.val('');
+                            toDateField.val('');
+                            fromDateField.closest('.form-field').addClass('disabled');
+                            toDateField.closest('.form-field').addClass('disabled');
+                        }
+                    }
+
+                    // Initialize on page load
+                    updateDateFields();
+
+                    // Update when price changes
+                    priceField.on('input change', updateDateFields);
+                },
+
+                _setupDateRangeValidation: function () {
+                    this._setupDateRange('sale_from', 'sale_to');
+                    this._setupDateRange('outlet_from', 'outlet_to');
+                },
+
+                _setupDateRange: function (fromDateId, toDateId) {
+                    var fromDateField = $('#' + fromDateId);
+                    var toDateField = $('#' + toDateId);
+
+                    if (!fromDateField.length || !toDateField.length) return;
+
+                    // When from date changes, set min date for to date
+                    fromDateField.on('change', function () {
+                        if ($(this).val()) {
+                            toDateField.attr('min', $(this).val());
+                            // Clear to date if it's before from date
+                            if (toDateField.val() && toDateField.val() < $(this).val()) {
+                                toDateField.val('');
+                            }
+                        } else {
+                            toDateField.removeAttr('min');
+                        }
+                    });
+
+                    // When to date changes, set max date for from date
+                    toDateField.on('change', function () {
+                        if ($(this).val()) {
+                            fromDateField.attr('max', $(this).val());
+                            // Clear from date if it's after to date
+                            if (fromDateField.val() && fromDateField.val() > $(this).val()) {
+                                fromDateField.val('');
+                            }
+                        } else {
+                            fromDateField.removeAttr('max');
+                        }
+                    });
+
+                    // Initialize validation on page load
+                    if (fromDateField.val()) {
+                        toDateField.attr('min', fromDateField.val());
+                    }
+                    if (toDateField.val()) {
+                        fromDateField.attr('max', toDateField.val());
+                    }
+                },
+
+                _setupNumberInputValidation: function () {
+                    var numberInputs = $('input[type="number"]');
+
+                    numberInputs.each(function () {
+                        var input = $(this);
+
+                        // Remove leading zeros on input event
+                        input.on('input', function () {
+                            var value = $(this).val();
+
+                            // Skip if empty or just a decimal point
+                            if (value === '' || value === '.') {
+                                return;
+                            }
+
+                            // Remove leading zeros but preserve decimal numbers
+                            if (value.match(/^0+\d/)) {
+                                // Remove leading zeros from numbers like 012, 0123
+                                value = value.replace(/^0+/, '');
+                                $(this).val(value);
+                            }
+                        });
+
+                        // Also handle on blur to ensure cleanup
+                        input.on('blur', function () {
+                            var value = $(this).val();
+
+                            if (value === '' || value === '.') {
+                                return;
+                            }
+
+                            // Parse and reformat to remove any remaining leading zeros
+                            if (!isNaN(value) && value !== '') {
+                                var numValue = parseFloat(value);
+                                if (!isNaN(numValue)) {
+                                    $(this).val(numValue.toString());
+                                }
+                            }
+                        });
+                    });
+                },
+
+                _setupAutoSave: function () {
+                    var self = this;
+                    var inputs = this.form.find('input, select, textarea');
+
+                    inputs.each(function () {
+                        var input = $(this);
+
+                        // Skip file inputs and form_key
+                        if (input.attr('type') === 'file' || input.attr('name') === 'form_key') {
+                            return;
+                        }
+
+                        // Add event listeners for different input types
+                        if (input.attr('type') === 'checkbox' || input.attr('type') === 'radio') {
+                            input.on('change', function () {
+                                self._debouncedAutoSave();
+                            });
+                        } else {
+                            input.on('blur', function (e) {
+                                // Only trigger auto-save if focus is moving outside the form
+                                setTimeout(function () {
+                                    var activeElement = document.activeElement;
+                                    var isInsideForm = self.form[0].contains(activeElement);
+                                    if (!isInsideForm) {
+                                        self._debouncedAutoSave();
+                                    }
+                                }, 10);
+                            });
+                        }
+                    });
+                },
+
+                _debouncedAutoSave: function () {
+                    var self = this;
+                    clearTimeout(this.autoSaveTimeout);
+                    this.autoSaveTimeout = setTimeout(function () {
+                        self._autoSaveDraft();
+                    }, this.options.autoSaveDelay);
+                },
+
+                _getFormDataString: function () {
+                    var formData = this.form.serializeArray();
+                    var formDataObj = {};
+
+                    $.each(formData, function (i, field) {
+                        if (field.name !== 'form_key') {
+                            formDataObj[field.name] = field.value;
+                        }
+                    });
+
+                    return JSON.stringify(formDataObj);
+                },
+
+                _autoSaveDraft: function () {
+                    if (this.isAutoSaving) return;
+
+                    var currentData = this._getFormDataString();
+
+                    // Only save if data has changed
+                    if (currentData === this.lastSavedData) {
+                        return;
+                    }
+
+                    this.isAutoSaving = true;
+                    this._updateAutoSaveStatus('saving');
+
+                    var self = this;
+                    var formData = this.form.serializeArray();
+                    var formDataObj = {};
+
+                    // Convert form data to object
+                    $.each(formData, function (i, field) {
+                        formDataObj[field.name] = field.value;
+                    });
+
+                    $.ajax({
+                        url: this.options.saveUrl,
+                        method: 'POST',
+                        dataType: 'json',
+                        showLoader: true,
+                        data: {
+                            form_data: JSON.stringify(formDataObj)
+                        },
+                        success: function (result) {
+                            if (result.success) {
+                                self.lastSavedData = currentData;
+                                self._updateAutoSaveStatus('saved');
+                            } else {
+                                self._updateAutoSaveStatus('error');
+                                console.error('Auto-save failed:', result.message);
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            self._updateAutoSaveStatus('error');
+                            console.error('Auto-save error:', error);
+                        },
+                        complete: function () {
+                            self.isAutoSaving = false;
+                        }
+                    });
+                },
+
+                _loadDraftData: function () {
+                    var self = this;
+
+                    $.ajax({
+                        url: this.options.loadUrl,
+                        method: 'POST',
+                        dataType: 'json',
+                        showLoader: false,
+                        data: {
+                            form_key: $('input[name="form_key"]').val()
+                        },
+                        success: function (result) {
+                            if (result.success && result.draft_data) {
+                                self._populateFormWithDraftData(result.draft_data);
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            console.error('Error loading draft:', error);
+                        }
+                    });
+                },
+
+                _populateFormWithDraftData: function (draftData) {
+                    try {
+                        var formData = typeof draftData === 'string' ? JSON.parse(draftData) : draftData;
+                        var self = this;
+
+                        $.each(formData, function (key, value) {
+                            if (key === 'form_key') return;
+
+                            var input = self.form.find('[name="' + key + '"]');
+                            if (input.length) {
+                                if (input.attr('type') === 'checkbox' || input.attr('type') === 'radio') {
+                                    if (input.val() === value) {
+                                        input.prop('checked', true);
+                                    }
+                                } else {
+                                    input.val(value);
+                                }
+
+                                // Trigger change event
+                                input.trigger('change');
+                            }
+                        });
+
+                        // Update last saved data to prevent immediate auto-save
+                        this.lastSavedData = this._getFormDataString();
+                    } catch (error) {
+                        console.error('Error parsing draft data:', error);
+                    }
+                },
+
+                _updateAutoSaveStatus: function (status) {
+                    // Auto-save status notifications are disabled
+                    return;
+                },
+
+                _clearDraft: function () {
+                    var self = this;
+
+                    $.ajax({
+                        url: '<?= $block->getUrl('dashboard/product/cleardraft') ?>',
+                        method: 'POST',
+                        dataType: 'json',
+                        showLoader: true,
+                        data: {
+                            form_key: $('input[name="form_key"]').val()
+                        },
+                        success: function (result) {
+                            if (result.success) {
+                                // Clear form
+                                self.form[0].reset();
+                                // Update last saved data
+                                self.lastSavedData = self._getFormDataString();
+                                // Hide draft notice
+                                $('.draft-notice').hide();
+                                self._showNotification($t('Draft cleared'), 'success');
+                            } else {
+                                self._showNotification($t('Failed to clear draft'), 'error');
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            console.error('Error clearing draft:', error);
+                            self._showNotification($t('Failed to clear draft'), 'error');
+                        }
+                    });
+                },
+
+                _showNotification: function (message, type) {
+                    alert({
+                        title: type === 'success' ? $t('Success') : $t('Info'),
+                        content: message
+                    });
+                }
+            };
+
+            // Initialize product form manager
+            productFormManager.init();
+
+            // Handle clear draft button
+            $(document).on('click', '.btn-clear-draft', function (e) {
+                e.preventDefault();
+                productFormManager._clearDraft();
+            });
+        });
+    });
+</script>

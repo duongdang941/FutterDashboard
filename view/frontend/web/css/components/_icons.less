@@ -1,0 +1,195 @@
+/* ===== ICONS COMPONENT ===== */
+
+// Icon font variables
+@icon-font-path: '';
+@icon-font-name: 'luma-icons';
+@icon-font-svg-id: 'luma-icons';
+
+// Icon Unicode values for luma-icons font
+@icon__grid: '\e60d';
+@icon__account: '\e627';
+@icon__list: '\e60b';
+@icon__settings: '\e606';
+@icon__arrow-right-thin: '\e608';
+@icon__menu: '\e609';
+@icon__search: '\e615';
+@icon__expand: '\e61c';
+@icon__update: '\e603';
+@icon__trash: '\e604';
+@icon__checkmark: '\e610';
+@icon__remove: '\e616';
+@icon__envelope: '\e61d';
+@icon__help: '\e623';
+@icon__compare-empty: '\e61f';
+@icon__arrow-up: '\e613';
+
+// Icon mixin
+.lib-icon-font(@_icon-font-content;
+    @_icon-font-size: 22px;
+    @_icon-font-line-height: 28px;
+    @_icon-font-color: var(--color-icon-default);
+    @_icon-font-margin: 0;
+    @_icon-font-vertical-align: top;
+    @_icon-font-display: inline-block;
+    @_icon-font-position: before;
+
+    @_icon-font-text-hide: true) {
+    &:before {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        font-size: @_icon-font-size;
+        line-height: @_icon-font-line-height;
+        color: @_icon-font-color;
+        content: @_icon-font-content;
+        font-family: @icon-font-name;
+        margin: @_icon-font-margin;
+        vertical-align: @_icon-font-vertical-align;
+        display: @_icon-font-display;
+        font-weight: normal;
+        overflow: hidden;
+        speak: none;
+        text-align: center;
+        font-style: normal;
+        text-decoration: inherit;
+        font-variant: normal;
+        text-transform: none;
+    }
+}
+
+/* Dashboard Icons */
+.icon-dashboard {
+    .lib-icon-font(@_icon-font-content: @icon__grid,
+        @_icon-font-size: 16px,
+        @_icon-font-color: inherit);
+}
+
+.icon-grid {
+    .lib-icon-font(@_icon-font-content: @icon__grid,
+        @_icon-font-size: 16px,
+        @_icon-font-color: inherit);
+}
+
+.icon-products {
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 8px;
+    width: 16px;
+    height: 16px;
+
+    &:before {
+        content: '';
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 640'%3E%3Cpath fill='%23000000' d='M390.3 282.8C390.3 303.3 373.6 320 353.1 320L282.8 320L282.8 245.6L353.1 245.6C373.6 245.6 390.3 262.3 390.3 282.8zM72 320C72 183 183 72 320 72C457 72 568 183 568 320C568 457 457 568 320 568C183 568 72 457 72 320zM439.9 282.8C439.9 234.9 401 196 353.1 196L233.2 196L233.2 444L282.8 444L282.8 369.6L353.1 369.6C401 369.6 439.9 330.7 439.9 282.8z'/%3E%3C/svg%3E");
+        background-size: contain;
+        background-repeat: no-repeat;
+        background-position: center;
+    }
+}
+
+.icon-users {
+    .lib-icon-font(@_icon-font-content: @icon__account,
+        @_icon-font-size: 16px,
+        @_icon-font-color: inherit);
+}
+
+.icon-chart {
+    .lib-icon-font(@_icon-font-content: @icon__list,
+        @_icon-font-size: 16px,
+        @_icon-font-color: inherit);
+}
+
+.icon-settings {
+    .lib-icon-font(@_icon-font-content: @icon__settings,
+        @_icon-font-size: 16px,
+        @_icon-font-color: inherit);
+}
+
+.icon-logout {
+    .lib-icon-font(@_icon-font-content: @icon__arrow-right-thin,
+        @_icon-font-size: 16px,
+        @_icon-font-color: inherit);
+}
+
+/* Navigation Icons */
+.icon-menu {
+    .lib-icon-font(@_icon-font-content: @icon__menu,
+        @_icon-font-size: 16px,
+        @_icon-font-color: inherit);
+}
+
+.icon-search {
+    .lib-icon-font(@_icon-font-content: @icon__search,
+        @_icon-font-size: 16px,
+        @_icon-font-color: inherit);
+}
+
+.icon-filter {
+    .lib-icon-font(@_icon-font-content: @icon__list,
+        @_icon-font-size: 16px,
+        @_icon-font-color: inherit);
+}
+
+.icon-help {
+    .lib-icon-font(@_icon-font-content: @icon__help,
+        @_icon-font-size: 16px,
+        @_icon-font-color: inherit);
+}
+
+/* Action Icons */
+.icon-add {
+    .lib-icon-font(@_icon-font-content: @icon__expand,
+        @_icon-font-size: 16px,
+        @_icon-font-color: inherit);
+}
+
+.icon-update {
+    .lib-icon-font(@_icon-font-content: @icon__update,
+        @_icon-font-size: 16px,
+        @_icon-font-color: inherit);
+}
+
+.icon-delete {
+    .lib-icon-font(@_icon-font-content: @icon__trash,
+        @_icon-font-size: 16px,
+        @_icon-font-color: inherit);
+}
+
+.icon-save {
+    .lib-icon-font(@_icon-font-content: @icon__checkmark,
+        @_icon-font-size: 16px,
+        @_icon-font-color: inherit);
+}
+
+.icon-envelope {
+    .lib-icon-font(@_icon-font-content: @icon__envelope,
+        @_icon-font-size: 16px,
+        @_icon-font-color: inherit);
+}
+
+.icon-close {
+    .lib-icon-font(@_icon-font-content: @icon__compare-empty,
+        @_icon-font-size: 16px,
+        @_icon-font-color: inherit);
+}
+
+.icon-arrow-up {
+    .lib-icon-font(@_icon-font-content: @icon__arrow-up,
+        @_icon-font-size: 16px,
+        @_icon-font-color: inherit);
+}
+
+/* Common icon styles */
+[class^="icon-"],
+[class*=" icon-"] {
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 8px;
+    text-decoration: none;
+}
+
+/* Icon only (no text) */
+.icon-only {
+    margin-right: 0;
+}

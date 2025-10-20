@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Ecentura. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" layout="1column" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <head>
+        <css src="Ecentura_FutterDashboard::css/pages/supplier/supplier.css"/>
+    </head>
+
+    <update handle="dashboard_index_index"/>
+
+    <body>
+        <referenceBlock name="futter.dashboard.content" remove="true"/>
+
+        <referenceContainer name="futter.dashboard.main">
+            <block class="Magento\Framework\View\Element\Template" name="futter.dashboard.js.init" template="Ecentura_FutterDashboard::js/init.phtml"/>
+            <block class="Ecentura\FutterDashboard\Block\Supplier\SupplierList" name="futter.dashboard.supplier"
+                    template="Ecentura_FutterDashboard::supplier/index.phtml" cacheable="false"/>
+        </referenceContainer>
+    </body>
+</page>
+

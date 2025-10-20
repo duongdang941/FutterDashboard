@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+
+<!-- Layout handle for notification index - contains all notification blocks -->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" layout="1column" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <head>
+        <css src="Ecentura_FutterDashboard::css/main.css"/>
+        <css src="Ecentura_FutterDashboard::css/pages/dashboard/dashboard.css"/>
+    </head>
+    <body>
+        <attribute name="class" value="futter-dashboard"/>
+        <referenceContainer name="content">
+            <block class="Ecentura\FutterDashboard\Block\Notification\Detail" name="notification.detail"
+                   template="Ecentura_FutterDashboard::notification/detail.phtml"/>
+
+            <block class="Ecentura\FutterDashboard\Block\Notification\NotificationList" name="notification.list"
+                   template="Ecentura_FutterDashboard::notification/list.phtml"/>
+
+            <block class="Ecentura\FutterDashboard\Block\Notification\NotificationList" name="notifications.container"
+                   template="Ecentura_FutterDashboard::notification/notifications_container.phtml" cacheable="false"/>
+        </referenceContainer>
+    </body>
+</page>
